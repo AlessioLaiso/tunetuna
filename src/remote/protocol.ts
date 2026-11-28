@@ -48,6 +48,8 @@ export interface HandoffStateMessage {
   position: number
   shuffle: boolean
   repeat: RepeatMode
+  /** Whether the current song's stream was already counted in stats on the sending device */
+  counted: boolean
   /** User songs in standard (unshuffled) order, sent while shuffled and the queue wasn't capped */
   standardOrder?: string[]
 }

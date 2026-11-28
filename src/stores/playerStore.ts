@@ -199,7 +199,7 @@ interface PlayerState {
   playAlbum: (tracks: (BaseItemDto | LightweightSong)[], startIndex?: number) => void
   playNext: (tracks: BaseItemDto[]) => void
   /** Continues a queue handed over by another device, from `position` in its current song. */
-  resumeQueue: (songs: QueueSong[], currentIndex: number, position: number, options: { shuffle: boolean; repeat: 'off' | 'all' | 'one'; standardOrder?: string[] }) => void
+  resumeQueue: (songs: QueueSong[], currentIndex: number, position: number, options: { shuffle: boolean; repeat: 'off' | 'all' | 'one'; standardOrder?: string[]; counted: boolean }) => void
   shuffleArtist: (songs: BaseItemDto[]) => void
   shuffleAllSongs: (prependTracks?: (BaseItemDto | LightweightSong)[]) => Promise<void>
   shuffleGenreSongs: (genreId: string, genreName: string) => Promise<void>
@@ -657,13 +657,17 @@ export const usePlayerStore = create<PlayerState>()(
           const audioUrl = baseUrl
             ? `${baseUrl}/Audio/${track.Id}/stream?static=true`
             : ''
+          // The stream count latch resets only when the track starts over; resuming
+          // after a pause keeps it, so the same listen isn't counted twice.
           if (audioElement.src !== audioUrl) {
             audioElement.src = audioUrl
             audioElement.load()
+            set({ hasRecordedCurrentTrackStats: false })
           } else if (currentTime === 0 && audioElement.currentTime > 0.5) {
             // Same URL but state says we want to restart from beginning
             // (e.g., clicking currently playing song from album/search)
             audioElement.currentTime = 0
+            set({ hasRecordedCurrentTrackStats: false })
             // Restore duration from audio element since loadedmetadata won't fire again
             if (audioElement.duration && !isNaN(audioElement.duration)) {
               set({ duration: audioElement.duration })
@@ -671,7 +675,7 @@ export const usePlayerStore = create<PlayerState>()(
           }
 
           audioElement.play().then(() => {
-            set({ isPlaying: true, hasRecordedCurrentTrackStats: false })
+            set({ isPlaying: true })
             useStatsStore.getState().startPlay(track)
           }).catch((error) => {
             logger.error('Playback error:', error)
@@ -992,6 +996,8 @@ export const usePlayerStore = create<PlayerState>()(
           manuallyCleared: false,
         })
         get().play()
+        // Carry over whether the other device already counted this stream
+        set({ hasRecordedCurrentTrackStats: options.counted })
 
         if (position <= 0) return
         const audio = get().audioElement

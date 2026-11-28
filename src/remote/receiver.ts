@@ -285,6 +285,7 @@ function buildHandoffState(from: string): HandoffStateMessage {
     position: player.currentTime,
     shuffle: player.shuffle,
     repeat: player.repeat,
+    counted: player.hasRecordedCurrentTrackStats,
     ...(player.shuffle && !capped ? { standardOrder: player.standardOrder } : {}),
   }
 }

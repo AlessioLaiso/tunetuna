@@ -363,6 +363,7 @@ export async function handleHandoffState(message: HandoffStateMessage) {
     shuffle: message.shuffle,
     repeat: message.repeat,
     standardOrder: message.standardOrder,
+    counted: message.counted,
   }))
 }
 
