@@ -19,7 +19,7 @@ import { SkeletonDetailPage } from '../shared/Skeleton'
 import { logger } from '../../utils/logger'
 import { formatDuration, getSongReleaseType, formatReleaseTypeLabel } from '../../utils/formatting'
 import { useMusicStore, getFeaturedArtistData } from '../../stores/musicStore'
-import { normalizeName } from '../../utils/featuredArtists'
+import { getFeaturedSongsForArtist } from '../../utils/featuredArtists'
 import { splitArtistAlbums } from '../../utils/artistAlbums'
 import { getSavedScrollPosition } from '../../utils/scrollPosition'
 import { useArtistTopSongs } from '../../hooks/useArtistTopSongs'
@@ -327,33 +327,11 @@ export default function ArtistDetailPage() {
     artist?.Name,
   )
 
-  // Collect featured songs for this artist, resolving duplicate artist IDs by name
+  // Collect featured songs for this artist: by ID, by duplicate IDs sharing
+  // its name, and by its name appearing in a (feat. X) title clause
   const featuredSongsForArtist = useMemo(() => {
     if (!id) return []
-
-    // Direct lookup by current artist ID
-    let featuredSongs = featuredData.map[id] || []
-
-    // If no direct match and we know the artist name, look up all IDs sharing that name
-    if (featuredSongs.length === 0 && artist?.Name) {
-      const normalized = normalizeName(artist.Name)
-      const aliasIds = featuredData.artistIdsByName.get(normalized)
-      if (aliasIds) {
-        const allSongs: typeof featuredSongs = []
-        const seenSongIds = new Set<string>()
-        for (const aliasId of aliasIds) {
-          for (const song of (featuredData.map[aliasId] || [])) {
-            if (!seenSongIds.has(song.Id)) {
-              seenSongIds.add(song.Id)
-              allSongs.push(song)
-            }
-          }
-        }
-        featuredSongs = allSongs
-      }
-    }
-
-    return featuredSongs
+    return getFeaturedSongsForArtist(featuredData, id, artist?.Name)
   }, [id, artist?.Name, featuredData])
 
   // Merge server-fetched songs with featured songs parsed from titles

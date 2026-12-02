@@ -47,6 +47,13 @@ export interface FeaturedArtistResult {
   map: Record<string, LightweightSong[]>
   /** normalized artist name -> Set of all known artist IDs with that name */
   artistIdsByName: Map<string, Set<string>>
+  /**
+   * normalized featured name (as written in the title) -> songs featuring it.
+   * Unlike `map`, this does not require the name to appear in any cached
+   * song's ArtistItems, so an artist whose only credited track isn't cached
+   * (or who has no credited tracks at all) still finds their features.
+   */
+  songsByFeaturedName: Map<string, LightweightSong[]>
 }
 
 /**
@@ -65,7 +72,7 @@ export interface FeaturedArtistResult {
 export function buildFeaturedArtistMap(
   songs: LightweightSong[]
 ): FeaturedArtistResult {
-  if (!songs.length) return { map: {}, artistIdsByName: new Map() }
+  if (!songs.length) return { map: {}, artistIdsByName: new Map(), songsByFeaturedName: new Map() }
 
   // Build artist lookup: normalized name -> Set of all IDs with that name
   // (handles Jellyfin duplicate artist entries)
@@ -85,6 +92,13 @@ export function buildFeaturedArtistMap(
   }
 
   const result: Record<string, LightweightSong[]> = {}
+  const songsByFeaturedName = new Map<string, LightweightSong[]>()
+  const addByName = (name: string, song: LightweightSong) => {
+    if (!name) return
+    const list = songsByFeaturedName.get(name)
+    if (!list) songsByFeaturedName.set(name, [song])
+    else if (list[list.length - 1] !== song) list.push(song)
+  }
 
   for (const song of songs) {
     const rawNames = extractFeaturedArtists(song.Name)
@@ -94,6 +108,7 @@ export function buildFeaturedArtistMap(
 
     for (const rawName of rawNames) {
       const normalizedFull = normalizeName(rawName)
+      addByName(normalizedFull, song)
       const fullMatchIds = artistIdsByName.get(normalizedFull)
       if (fullMatchIds) {
         for (const id of fullMatchIds) matchedArtistIds.add(id)
@@ -104,6 +119,7 @@ export function buildFeaturedArtistMap(
       if (rawName.includes('&')) {
         const subNames = rawName.split('&').map(s => s.trim()).filter(Boolean)
         for (const sub of subNames) {
+          addByName(normalizeName(sub), song)
           const subMatchIds = artistIdsByName.get(normalizeName(sub))
           if (subMatchIds) {
             for (const id of subMatchIds) matchedArtistIds.add(id)
@@ -120,5 +136,37 @@ export function buildFeaturedArtistMap(
     }
   }
 
-  return { map: result, artistIdsByName }
+  return { map: result, artistIdsByName, songsByFeaturedName }
+}
+
+/**
+ * All songs featuring an artist: those mapped to its ID, to any duplicate
+ * ID sharing its name, and those naming it in a (feat. X) clause.
+ */
+export function getFeaturedSongsForArtist(
+  data: FeaturedArtistResult,
+  artistId: string,
+  artistName?: string | null
+): LightweightSong[] {
+  const out: LightweightSong[] = []
+  const seen = new Set<string>()
+  const add = (list?: LightweightSong[]) => {
+    if (!list) return
+    for (const song of list) {
+      if (!seen.has(song.Id)) {
+        seen.add(song.Id)
+        out.push(song)
+      }
+    }
+  }
+
+  add(data.map[artistId])
+  if (artistName) {
+    const normalized = normalizeName(artistName)
+    for (const aliasId of data.artistIdsByName.get(normalized) ?? []) {
+      add(data.map[aliasId])
+    }
+    add(data.songsByFeaturedName.get(normalized))
+  }
+  return out
 }
