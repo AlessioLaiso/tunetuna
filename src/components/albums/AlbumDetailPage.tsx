@@ -543,13 +543,16 @@ export default function AlbumDetailPage() {
               // Sort disc numbers
               const sortedDiscNumbers = Array.from(tracksByDisc.keys()).sort((a, b) => a - b)
 
+              // Size the track-number column across the whole album (not per disc)
+              // so titles line up on every disc
+              const maxLen = Math.max(1, ...tracks.map(t => {
+                const num = t.IndexNumber && t.IndexNumber > 0 ? String(t.IndexNumber) : '-'
+                return num.length
+              }))
+              const trackNumberWidth = `${maxLen}ch`
+
               return sortedDiscNumbers.map(discNumber => {
                 const discTracks = tracksByDisc.get(discNumber)!
-                const maxLen = Math.max(...discTracks.map(t => {
-                  const num = t.IndexNumber && t.IndexNumber > 0 ? String(t.IndexNumber) : '-'
-                  return num.length
-                }))
-                const trackNumberWidth = `${maxLen}ch`
                 return (
                   <div key={discNumber}>
                     {hasMultipleDiscs && (

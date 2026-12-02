@@ -10,6 +10,7 @@ import { Play, Pause, GripHorizontal } from 'lucide-react'
 import ContextMenu from '../shared/ContextMenu'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import type { BaseItemDto } from '../../api/types'
+import { getTrackArtistName } from '../../utils/trackArtist'
 
 const INITIAL_VISIBLE_SONGS = 45
 const VISIBLE_SONGS_INCREMENT = 45
@@ -93,7 +94,7 @@ const QueueTrackItem = memo(function QueueTrackItem({
             onContextMenu={handleContextMenu}
             tabIndex={0}
             role="button"
-            aria-label={`${track.Name} by ${track.ArtistItems?.[0]?.Name || track.AlbumArtist || 'Unknown artist'}`}
+            aria-label={`${track.Name} by ${getTrackArtistName(track) || 'Unknown artist'}`}
             {...longPressHandlers}
         >
             {isDragOver && !isCurrent && (
@@ -125,10 +126,10 @@ const QueueTrackItem = memo(function QueueTrackItem({
                                 navigate(`/artist/${track.ArtistItems![0].Id}`)
                             }}
                         >
-                            {track.ArtistItems[0].Name || track.AlbumArtist || 'Unknown artist'}
+                            {getTrackArtistName(track) || 'Unknown artist'}
                         </span>
                     ) : (
-                        track.AlbumArtist || 'Unknown artist'
+                        getTrackArtistName(track) || 'Unknown artist'
                     )}
                 </div>
             </div>

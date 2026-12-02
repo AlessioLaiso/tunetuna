@@ -23,6 +23,7 @@ import { useSleepTimerStore } from '../../stores/sleepTimerStore'
 import { useNavigate } from 'react-router-dom'
 import { isIOS, formatTime, isInstrumentalTrack } from '../../utils/formatting'
 import { logger } from '../../utils/logger'
+import { getTrackArtistName } from '../../utils/trackArtist'
 
 interface PlayerModalProps {
   onClose: () => void
@@ -285,7 +286,7 @@ export default function PlayerModal({ onClose, onClosingStart, closeRef }: Playe
     // Get artist name if available
     const getArtistNameForMetadata = (track: typeof localDisplayTrack) => {
       if (!track) return ''
-      return track.ArtistItems?.[0]?.Name || track.AlbumArtist || ''
+      return getTrackArtistName(track) || ''
     }
 
     // The lock screen always shows and controls this device's own playback
@@ -357,7 +358,7 @@ export default function PlayerModal({ onClose, onClosingStart, closeRef }: Playe
 
   // Get artist name if available
   const getArtistName = () => {
-    return displayTrack.ArtistItems?.[0]?.Name || displayTrack.AlbumArtist
+    return getTrackArtistName(displayTrack)
   }
 
   // Check if album exists

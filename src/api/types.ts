@@ -43,6 +43,7 @@ export interface BaseItemDto {
   }
   AlbumArtists?: BaseItemDto[]
   ArtistItems?: BaseItemDto[]
+  Artists?: string[]
   AlbumArtist?: string
   AlbumId?: string
   Album?: string
@@ -86,6 +87,7 @@ export interface LightweightSong {
   Name: string
   AlbumArtist?: string
   ArtistItems?: BaseItemDto[]
+  Artists?: string[]
   Album?: string
   AlbumId?: string
   IndexNumber?: number

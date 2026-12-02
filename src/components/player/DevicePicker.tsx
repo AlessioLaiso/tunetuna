@@ -4,6 +4,7 @@ import ResponsiveModal from '../shared/ResponsiveModal'
 import { refreshSessions, takeOverPlayback, useRemoteStore } from '../../remote/remoteStore'
 import type { DeviceKind } from '../../remote/remoteStore'
 import { usePlayerStore } from '../../stores/playerStore'
+import { getTrackArtistName } from '../../utils/trackArtist'
 
 const KIND_ICONS = { phone: Smartphone, tablet: Tablet, computer: Laptop } satisfies Record<DeviceKind, unknown>
 
@@ -51,7 +52,7 @@ export default function DevicePicker({ isOpen, onClose }: DevicePickerProps) {
       kind: selfKind,
       canTakeOver: false,
       detail: nowPlayingLabel(
-        localTrack ? { title: localTrack.Name || '', artist: localTrack.ArtistItems?.[0]?.Name || localTrack.AlbumArtist || '' } : null,
+        localTrack ? { title: localTrack.Name || '', artist: getTrackArtistName(localTrack) || '' } : null,
         !localPlaying,
       ),
     },

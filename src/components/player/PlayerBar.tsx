@@ -19,6 +19,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { isIOS, formatTime } from '../../utils/formatting'
 import { SurfaceBackdrop } from '../layout/AppBackground'
 import { BOTTOM_BAR_TINT, useAppBackgroundActive } from '../../hooks/useAppBackground'
+import { getTrackArtistName } from '../../utils/trackArtist'
 
 export default function PlayerBar() {
   // This device's playback: drives the audio elements and the lock screen controls
@@ -383,7 +384,7 @@ export default function PlayerBar() {
     if ('mediaSession' in navigator && currentTrack) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: currentTrack.Name || 'Unknown',
-        artist: currentTrack.ArtistItems?.[0]?.Name || currentTrack.AlbumArtist || '',
+        artist: getTrackArtistName(currentTrack) || '',
         album: currentTrack.Album || '',
         artwork: [
           {
@@ -706,10 +707,10 @@ export default function PlayerBar() {
                       navigate(`/artist/${shownTrack.ArtistItems![0].Id}`)
                     }}
                   >
-                    {shownTrack.ArtistItems![0].Name || shownTrack.AlbumArtist || 'Unknown artist'}
+                    {getTrackArtistName(shownTrack) || 'Unknown artist'}
                   </span>
                 ) : (
-                  <span className="truncate">{shownTrack.AlbumArtist || 'Unknown artist'}</span>
+                  <span className="truncate">{getTrackArtistName(shownTrack) || 'Unknown artist'}</span>
                 )}
                 {shownTrack && (
                   <>
@@ -877,7 +878,7 @@ export default function PlayerBar() {
               <div className="text-xs text-white/60 truncate">
                 {remoteLabel}
                 {remoteLabel && shownTrack && ' • '}
-                {shownTrack && (shownTrack.ArtistItems?.[0]?.Name || shownTrack.AlbumArtist || 'Unknown artist')}
+                {shownTrack && (getTrackArtistName(shownTrack) || 'Unknown artist')}
               </div>
             </div>
           </div>
