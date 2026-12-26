@@ -15,9 +15,13 @@ import type { BaseItemDto } from '../../api/types'
 import ContextMenu from '../shared/ContextMenu'
 import { useToastStore } from '../../stores/toastStore'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import { useSelectionStore } from '../../stores/selectionStore'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import Image from '../shared/Image'
 import { SkeletonDetailPage } from '../shared/Skeleton'
 import { logger } from '../../utils/logger'
+import { chunkArray } from '../../utils/array'
 import wheelImage from '../../assets/wheel.png'
 import cassetteImage from '../../assets/cassette.png'
 import { capitalizeFirst, formatDuration, parseGroupingTag } from '../../utils/formatting'
@@ -64,6 +68,7 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
     item: track,
     onContextMenu,
   })
+  const selection = useSelectable('song', track)
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -81,13 +86,14 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
 
   return (
     <div
-      className={`relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      className={`relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
       onClick={() => {
         if (shouldSuppressClick()) return
         onClick(track, tracks)
       }}
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
+      {...selection.selectionProps}
       {...(reorderable ? {
         onDragOver: handleDragOver,
         onDragEnter: handleDragEnter,
@@ -97,7 +103,7 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
       {isDragOver && (
         <div className="absolute left-3 right-3 top-0 h-0.5 bg-[var(--accent-fill)] rounded-full pointer-events-none" />
       )}
-      <div className="playlist-drag-art w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
+      <div className="playlist-drag-art relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
         <Image
           src={jellyfinClient.getAlbumArtUrl(track.AlbumId || track.Id, 96)}
           alt={track.Name}
@@ -105,6 +111,7 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
           showOutline={true}
           rounded="rounded-sm"
         />
+        <SelectionCheckbox selection={selection} />
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${isCurrent
@@ -156,7 +163,7 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
           {formatDuration(track.RunTimeTicks)}
         </div>
       )}
-      {reorderable && (
+      {reorderable && !selection.selecting && (
         <button
           draggable
           onMouseDown={(e) => e.stopPropagation()}
@@ -393,6 +400,30 @@ export default function PlaylistDetailPage() {
       useToastStore.getState().addToast('Failed to remove track', 'error', 3000)
     }
   }
+
+  // Lets select mode offer "Remove from playlist" while this playlist is on screen
+  useEffect(() => {
+    if (isMoodRoute || !id) return
+    const { setRemoveFromPlaylist } = useSelectionStore.getState()
+    setRemoveFromPlaylist(async (songIds) => {
+      const removedIds = new Set(songIds)
+      const entryIds = tracks.filter(t => removedIds.has(t.Id)).map(t => t.PlaylistItemId).filter((e): e is string => !!e)
+      try {
+        // In chunks to avoid URL length limits
+        for (const batch of chunkArray(entryIds, 100)) {
+          await jellyfinClient.removeItemsFromPlaylist(id, batch)
+          const batchIds = new Set(batch)
+          setTracks(prev => prev.filter(t => !t.PlaylistItemId || !batchIds.has(t.PlaylistItemId)))
+        }
+        useToastStore.getState().addToast(songIds.length === 1 ? 'Removed from playlist' : `${songIds.length} songs removed from playlist`, 'success', 2000)
+        return true
+      } catch {
+        useToastStore.getState().addToast(songIds.length === 1 ? 'Failed to remove track' : 'Failed to remove tracks', 'error', 3000)
+        return false
+      }
+    })
+    return () => setRemoveFromPlaylist(null)
+  }, [id, isMoodRoute, tracks])
 
   useEffect(() => {
     // Handle mood route - filter from cached songs (same as search does)

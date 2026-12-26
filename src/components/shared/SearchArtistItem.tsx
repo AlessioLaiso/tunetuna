@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, memo } from 'react'
 import { User } from 'lucide-react'
 import { jellyfinClient } from '../../api/jellyfin'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
 import { getArtistFallbackArt, getCachedArtistFallbackArt } from '../../utils/artistImageCache'
 import type { BaseItemDto } from '../../api/types'
 
@@ -56,6 +57,7 @@ const SearchArtistItem = memo(function SearchArtistItem({
     item: artist,
     onContextMenu: externalHandler,
   })
+  const selection = useSelectable('song', null)
 
   const imageUrl = artist.ImageTags?.Primary
     ? jellyfinClient.getArtistImageUrl(artist.Id, 96)
@@ -73,7 +75,8 @@ const SearchArtistItem = memo(function SearchArtistItem({
       }}
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
-      className={`group w-full flex items-center gap-4 hover:bg-white/10 transition-colors text-left cursor-pointer px-4 h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-inset ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      {...selection.selectionProps}
+      className={`group w-full flex items-center gap-4 hover:bg-white/10 transition-colors text-left cursor-pointer px-4 h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-inset ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
       aria-label={`Go to artist ${artist.Name}`}
     >
       <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-white/10 flex items-center justify-center relative">

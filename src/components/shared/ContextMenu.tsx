@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Play, ListStart, ListEnd, Shuffle, RefreshCw, User, Guitar, Disc, Music, ExternalLink, ListPlus, Pencil, Copy, Trash2, AlertTriangle, MoreHorizontal, BarChart3 } from 'lucide-react'
+import { Play, ListStart, ListEnd, Shuffle, RefreshCw, User, Guitar, Disc, Music, ExternalLink, ListPlus, Pencil, Copy, Trash2, AlertTriangle, MoreHorizontal, BarChart3, SquareCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import ResponsiveModal from './ResponsiveModal'
 import PlatformPicker from './PlatformPicker'
@@ -16,6 +16,8 @@ import { useSyncStore } from '../../stores/syncStore'
 import { useMusicStore } from '../../stores/musicStore'
 import { useStatsStore } from '../../stores/statsStore'
 import { useToastStore } from '../../stores/toastStore'
+import { useSelectionStore } from '../../stores/selectionStore'
+import { useSettingsStore } from '../../stores/settingsStore'
 import { useAuthStore } from '../../stores/authStore'
 import type { BaseItemDto, LightweightSong } from '../../api/types'
 import { logger } from '../../utils/logger'
@@ -53,6 +55,8 @@ interface ContextMenuProps {
    * Pre-fetched tracks for item types that don't have a Jellyfin ID to fetch from (e.g. mood)
    */
   tracks?: BaseItemDto[]
+  /** Hides Select, for menus not opened from a selectable row (page headers, player, queue) */
+  hideSelect?: boolean
   /**
    * Additional actions appended to the action list (e.g. "Remove from Playlist")
    */
@@ -64,7 +68,7 @@ interface ContextMenuProps {
 }
 
 
-export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, onNavigate, mode = 'mobile', position, tracks: providedTracks, extraActions, onExtraAction }: ContextMenuProps) {
+export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, onNavigate, mode = 'mobile', position, tracks: providedTracks, hideSelect = false, extraActions, onExtraAction }: ContextMenuProps) {
 
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
@@ -176,10 +180,15 @@ export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, o
         secondaryActions.push({ id: 'addToPlaylist', label: 'Add to playlist', icon: ListPlus })
         secondaryActions.push({ id: 'playThenShuffleAll', label: 'Play this then shuffle all', icon: Shuffle })
       }
+      if (!hideSelect && (currentItemType === 'album' || currentItemType === 'song')) {
+        secondaryActions.push({ id: 'select', label: 'Select', icon: SquareCheck })
+      }
       if (currentItemType !== 'artist') {
         secondaryActions.push({ id: 'sync', label: 'Sync', icon: RefreshCw })
       }
-      if (currentItemType === 'album') {
+      // Nothing gets logged while stats tracking is off
+      const canLogStream = useSettingsStore.getState().statsTrackingEnabled
+      if (canLogStream && currentItemType === 'album') {
         // Fetch tracks to detect multi-disc albums
         try {
           const tracks = await jellyfinClient.getAlbumTracks(currentItem.Id)
@@ -194,7 +203,7 @@ export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, o
           secondaryActions.push({ id: 'logStream', label: 'Log stream to stats', icon: BarChart3 })
         }
       }
-      if (currentItemType === 'song') {
+      if (canLogStream && currentItemType === 'song') {
         secondaryActions.push({ id: 'logStream', label: 'Log stream to stats', icon: BarChart3 })
       }
       setMoreActionsList(secondaryActions)
@@ -202,6 +211,15 @@ export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, o
       // causing itemRef to lose the reference before the secondary action runs.
       // Instead, just open the more actions picker (primary menu hides via moreActionsOpen state).
       setMoreActionsOpen(true)
+      return
+    }
+
+    // Handle "Select" (turns on select mode with this item selected)
+    if (action === 'select') {
+      if (currentItemType === 'album' || currentItemType === 'song') {
+        useSelectionStore.getState().start({ type: currentItemType, item: currentItem })
+      }
+      onClose()
       return
     }
 
@@ -577,7 +595,7 @@ export default function ContextMenu({ item, itemType, isOpen, onClose, zIndex, o
       setLoading(false)
       setLoadingAction(null)
     }
-  }, [onClose, onNavigate, navigate, fetchedGenreName, getGenreId, playTrack, playAlbum, addToQueueWithToast, playNext, shuffleArtist, shuffleAllSongs, startSync, completeSync, logStream, updateEventMetadata, providedTracks, extraActions, onExtraAction, position])
+  }, [onClose, onNavigate, navigate, fetchedGenreName, getGenreId, playTrack, playAlbum, addToQueueWithToast, playNext, shuffleArtist, shuffleAllSongs, startSync, completeSync, logStream, updateEventMetadata, providedTracks, hideSelect, extraActions, onExtraAction, position])
 
   const handleMoreAction = useCallback((actionId: string) => {
     setMoreActionsOpen(false)

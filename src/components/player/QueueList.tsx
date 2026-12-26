@@ -605,6 +605,7 @@ export default function QueueList({ onNavigateFromContextMenu, header }: QueueLi
                 <ContextMenu
                     item={contextMenuItem}
                     itemType={contextMenuItem ? 'song' : null}
+                    hideSelect
                     isOpen={contextMenuOpen}
                     onClose={() => {
                         setContextMenuOpen(false)

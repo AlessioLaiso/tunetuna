@@ -10,11 +10,13 @@ import { SkeletonRows } from '../shared/Skeleton'
 interface PlaylistPickerProps {
   isOpen: boolean
   onClose: () => void
+  /** Called after the songs were added, before onClose (which also fires on cancel) */
+  onAdded?: () => void
   itemIds: string[]
   zIndex?: number
 }
 
-export default function PlaylistPicker({ isOpen, onClose, itemIds, zIndex }: PlaylistPickerProps) {
+export default function PlaylistPicker({ isOpen, onClose, onAdded, itemIds, zIndex }: PlaylistPickerProps) {
   const [playlists, setPlaylists] = useState<BaseItemDto[]>([])
   // Starts true: the first paint after opening comes before the effect that starts the load
   const [loading, setLoading] = useState(true)
@@ -53,6 +55,7 @@ export default function PlaylistPicker({ isOpen, onClose, itemIds, zIndex }: Pla
       await jellyfinClient.addItemsToPlaylist(playlist.Id, itemIds)
       useToastStore.getState().addToast(`Added to ${playlist.Name}`, 'success', 2000)
       window.dispatchEvent(new CustomEvent('playlistUpdated'))
+      onAdded?.()
       onClose()
     } catch {
       useToastStore.getState().addToast('Failed to add to playlist', 'error', 3000)
@@ -70,6 +73,7 @@ export default function PlaylistPicker({ isOpen, onClose, itemIds, zIndex }: Pla
       const itemLabel = itemIds.length === 1 ? '1 song' : `${itemIds.length} songs`
       useToastStore.getState().addToast(`Created "${name}" with ${itemLabel}`, 'success', 2000)
       window.dispatchEvent(new CustomEvent('playlistUpdated'))
+      onAdded?.()
       onClose()
     } catch {
       useToastStore.getState().addToast('Failed to create playlist', 'error', 3000)

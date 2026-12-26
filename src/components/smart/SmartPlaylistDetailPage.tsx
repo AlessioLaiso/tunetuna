@@ -15,6 +15,8 @@ import { ArrowLeft, Pause, Shuffle } from 'lucide-react'
 import type { BaseItemDto } from '../../api/types'
 import ContextMenu from '../shared/ContextMenu'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import Image from '../shared/Image'
 import { SkeletonDetailPage } from '../shared/Skeleton'
 import { capitalizeFirst, formatDuration } from '../../utils/formatting'
@@ -331,18 +333,20 @@ function SmartTrackItem({
     item: track,
     onContextMenu,
   })
+  const selection = useSelectable('song', track)
 
   return (
     <div
-      className="relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer"
+      className={`relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer ${selection.rowClass}`}
       onClick={() => {
         if (shouldSuppressClick()) return
         playSongWithQueue(tracks, track.Id)
       }}
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
+      {...selection.selectionProps}
     >
-      <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
+      <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
         <Image
           src={jellyfinClient.getAlbumArtUrl(track.AlbumId || track.Id, 96)}
           alt={track.Name}
@@ -350,6 +354,7 @@ function SmartTrackItem({
           showOutline={true}
           rounded="rounded-sm"
         />
+        <SelectionCheckbox selection={selection} />
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${isCurrent

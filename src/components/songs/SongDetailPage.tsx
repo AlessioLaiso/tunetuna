@@ -638,6 +638,7 @@ export default function SongDetailPage() {
       <ContextMenu
         item={song}
         itemType="song"
+        hideSelect
         isOpen={contextMenuOpen}
         onClose={() => setContextMenuOpen(false)}
         mode={contextMenuMode}

@@ -32,6 +32,8 @@ import { logger } from '../../utils/logger'
 import ContextMenu from '../shared/ContextMenu'
 import Image from '../shared/Image'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { SurfaceBackdrop } from '../layout/AppBackground'
 import { useAppBackgroundActive } from '../../hooks/useAppBackground'
 import { SkeletonStats } from '../shared/Skeleton'
@@ -283,6 +285,7 @@ function TopSongItem({
   const { handleContextMenu, longPressHandlers, shouldSuppressClick, menuState } = useContextMenu({
     item: songItem as BaseItemDto,
   })
+  const selection = useSelectable('song', songItem as BaseItemDto)
 
   return (
     <>
@@ -297,9 +300,10 @@ function TopSongItem({
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding}`}
+        {...selection.selectionProps}
+        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
-        <div className={`${sizeClass} rounded-sm overflow-hidden flex-shrink-0`}>
+        <div className={`${sizeClass} relative rounded-sm overflow-hidden flex-shrink-0`}>
           <Image
             src={imageUrl}
             alt={songName}
@@ -308,6 +312,7 @@ function TopSongItem({
             rounded="rounded-sm"
             fallbackIcon={Music}
           />
+          <SelectionCheckbox selection={selection} />
         </div>
         <div className="flex-1 min-w-0">
           <div className={`font-medium text-white truncate group-hover:text-[var(--accent-color)] transition-colors ${rank === 1 ? 'md:text-lg' : ''}`}>
@@ -376,6 +381,7 @@ function TopArtistItem({
   const { handleContextMenu, longPressHandlers, shouldSuppressClick, menuState } = useContextMenu({
     item: artistItem as BaseItemDto,
   })
+  const selection = useSelectable('song', null)
 
   useEffect(() => {
     setCurrentImageUrl(imageUrl)
@@ -412,7 +418,8 @@ function TopArtistItem({
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding}`}
+        {...selection.selectionProps}
+        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
         <div className={`${sizeClass} rounded-full bg-white/25 overflow-hidden flex-shrink-0 relative`}>
           {currentImageUrl ? (
@@ -560,6 +567,7 @@ function TopAlbumItem({
   const { handleContextMenu, longPressHandlers, shouldSuppressClick, menuState } = useContextMenu({
     item: albumItem as BaseItemDto,
   })
+  const selection = useSelectable('album', albumItem as BaseItemDto)
 
   return (
     <>
@@ -574,9 +582,10 @@ function TopAlbumItem({
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding}`}
+        {...selection.selectionProps}
+        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
-        <div className={`${sizeClass} rounded-sm overflow-hidden flex-shrink-0`}>
+        <div className={`${sizeClass} relative rounded-sm overflow-hidden flex-shrink-0`}>
           <Image
             src={imageUrl}
             alt={albumName}
@@ -585,6 +594,7 @@ function TopAlbumItem({
             rounded="rounded-sm"
             fallbackIcon={Disc}
           />
+          <SelectionCheckbox selection={selection} />
         </div>
         <div className="flex-1 min-w-0">
           <div className={`font-medium text-white truncate group-hover:text-[var(--accent-color)] transition-colors ${rank === 1 ? 'md:text-lg' : ''}`}>

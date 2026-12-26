@@ -27,7 +27,7 @@ export default function CollectionPage() {
   const hasAppBackground = useAppBackgroundActive()
   const navigate = useNavigate()
   const { releases, isLoading, error, loadingProgress, formats, fetchCollection, sortMode, setSortMode, viewMode, setViewMode } = useCollectionStore()
-  const { discogsToken } = useSettingsStore()
+  const { discogsToken, statsTrackingEnabled } = useSettingsStore()
   const isQueueSidebarOpen = usePlayerStore(state => state.isQueueSidebarOpen)
   const [formatFilter, setFormatFilter] = useState<string | null>(null)
   const [coverflowIndex, setCoverflowIndex] = useState(0)
@@ -197,7 +197,8 @@ export default function CollectionPage() {
     { id: 'playNext', label: 'Play next', icon: ListStart },
     { id: 'addToQueue', label: 'Add to queue', icon: ListEnd },
     { id: 'addToPlaylist', label: 'Add to playlist', icon: ListPlus },
-    { id: 'logStream', label: 'Log songs in library to stats', icon: BarChart3 },
+    // Nothing gets logged while stats tracking is off
+    ...(statsTrackingEnabled ? [{ id: 'logStream', label: 'Log songs in library to stats', icon: BarChart3 }] : []),
     { id: 'openInDiscogs', label: 'Open in Discogs', icon: ExternalLink },
   ]
 

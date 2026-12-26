@@ -10,6 +10,9 @@ import { logger } from '../../utils/logger'
 import PlatformPicker from '../shared/PlatformPicker'
 import ContextMenu from '../shared/ContextMenu'
 import { useLongPress } from '../../hooks/useLongPress'
+import { useSelectable } from '../../hooks/useSelectable'
+import type { SelectionEntry } from '../../stores/selectionStore'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { useCurrentTrack } from '../../hooks/useCurrentTrack'
 import { useLibraryLookup } from '../../hooks/useLibraryLookup'
 import { usePlaySongWithQueue } from '../../hooks/usePlaySongWithQueue'
@@ -52,6 +55,8 @@ interface HomeListItemProps {
   onContextMenu?: (e: React.MouseEvent) => void
   onLongPress?: (e: React.TouchEvent | React.MouseEvent) => void
   onExternalClick?: (e: React.MouseEvent) => void
+  /** What select mode picks for this row; null when it isn't in the library */
+  selectionEntry: SelectionEntry | null
 }
 
 export function HomeListItem({
@@ -70,7 +75,8 @@ export function HomeListItem({
   onClick,
   onContextMenu,
   onLongPress,
-  onExternalClick
+  onExternalClick,
+  selectionEntry
 }: HomeListItemProps) {
   const [imageError, setImageError] = useState(false)
   const [useFallback, setUseFallback] = useState(false)
@@ -108,16 +114,18 @@ export function HomeListItem({
     },
     onClick: (e) => onClick(e as React.MouseEvent),
   })
+  const selection = useSelectable(selectionEntry?.type ?? 'song', selectionEntry?.item ?? null)
 
   return (
     <button
       onClick={(e) => onClick(e)}
       onContextMenu={onContextMenu}
       {...longPressHandlers}
-      className={`w-full flex items-center gap-2 hover:bg-white/10 transition-colors group py-2.5 ${isMenuOpen ? 'bg-white/10' : ''} ${paddingRight ? 'pr-4' : ''}`}
+      {...selection.selectionProps}
+      className={`w-full flex items-center gap-2 hover:bg-white/10 transition-colors group py-2.5 ${isMenuOpen ? 'bg-white/10' : ''} ${paddingRight ? 'pr-4' : ''} ${selection.rowClass}`}
     >
 
-      <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
+      <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
         {imageError ? (
           <Disc className="w-6 h-6 text-white/45" />
         ) : (
@@ -131,6 +139,7 @@ export function HomeListItem({
             onError={handleImageError}
           />
         )}
+        <SelectionCheckbox selection={selection} />
       </div>
       <div className="flex-1 min-w-0 text-left flex gap-3 items-baseline">
         {rank !== undefined && <span className="text-white/45 text-sm flex-shrink-0 w-5 text-right">{rank}</span>}
@@ -360,6 +369,7 @@ export function Top10Section() {
                   }
                 }}
                 onExternalClick={(e) => handleExternalClick(song, e)}
+                selectionEntry={matchedSong && { type: 'song', item: matchedSong }}
               />
             )
           })}
@@ -711,6 +721,9 @@ export function NewReleasesSection() {
                   }
                 }}
                 onExternalClick={(e) => handleExternalClick(release, e)}
+                selectionEntry={matchedSong
+                  ? { type: 'song', item: matchedSong }
+                  : matchedAlbum ? { type: 'album', item: { Id: matchedAlbum.albumId, Name: release.title } } : null}
               />
             )
           })}
@@ -810,6 +823,7 @@ export function RecentlyPlayedSection({ twoColumns = false }: { twoColumns?: boo
                     isMenuOpen={contextMenuItem?.Id === song.Id}
                     paddingRight={true}
                     onClick={() => handleSongClick(song)}
+                    selectionEntry={{ type: 'song', item: song }}
                     onContextMenu={(e) => {
                       e.preventDefault()
                       setContextMenuItem(song)
@@ -839,6 +853,7 @@ export function RecentlyPlayedSection({ twoColumns = false }: { twoColumns?: boo
                     isMenuOpen={contextMenuItem?.Id === song.Id}
                     paddingRight={true}
                     onClick={() => handleSongClick(song)}
+                    selectionEntry={{ type: 'song', item: song }}
                     onContextMenu={(e) => {
                       e.preventDefault()
                       setContextMenuItem(song)
@@ -868,6 +883,7 @@ export function RecentlyPlayedSection({ twoColumns = false }: { twoColumns?: boo
                 isMenuOpen={contextMenuItem?.Id === song.Id}
                 paddingRight={true}
                 onClick={() => handleSongClick(song)}
+                selectionEntry={{ type: 'song', item: song }}
                 onContextMenu={(e) => {
                   e.preventDefault()
                   setContextMenuItem(song)

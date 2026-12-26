@@ -1,5 +1,8 @@
 import { useRef, useEffect, useState, useCallback, type ReactNode } from 'react'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import { useSelectionStore } from '../../stores/selectionStore'
+import SelectionCheckbox from './SelectionCheckbox'
 import { createPortal } from 'react-dom'
 import { Guitar, Calendar, ListEnd, Globe, Smile, Piano, Tag, Metronome, Music, ListMusic, X } from 'lucide-react'
 import SearchInput from './SearchInput'
@@ -142,6 +145,7 @@ function SearchSongItem({ song, onClick, onArtistClick, onContextMenu, contextMe
     item: song,
     onContextMenu: externalHandler,
   })
+  const selection = useSelectable('song', song)
 
   return (
     <button
@@ -154,11 +158,12 @@ function SearchSongItem({ song, onClick, onArtistClick, onContextMenu, contextMe
         onClick(song)
       }}
       onContextMenu={handleContextMenu}
-      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
       {...longPressHandlers}
+      {...selection.selectionProps}
     >
       {showImage && (
-        <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
+        <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
           <Image
             src={jellyfinClient.getAlbumArtUrl(song.AlbumId || song.Id, 96)}
             alt={song.Name}
@@ -167,6 +172,7 @@ function SearchSongItem({ song, onClick, onArtistClick, onContextMenu, contextMe
             rounded="rounded-sm"
             fallbackIcon={Music}
           />
+          <SelectionCheckbox selection={selection} />
         </div>
       )}
       <div className="flex-1 min-w-0 text-left">
@@ -215,6 +221,7 @@ function SearchPlaylistItem({ playlist, onClick, onContextMenu }: PlaylistItemPr
     item: playlist,
     onContextMenu: externalHandler,
   })
+  const selection = useSelectable('song', null)
 
   return (
     <button
@@ -223,8 +230,9 @@ function SearchPlaylistItem({ playlist, onClick, onContextMenu }: PlaylistItemPr
         onClick(playlist.Id)
       }}
       onContextMenu={handleContextMenu}
-      className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3"
+      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${selection.rowClass}`}
       {...longPressHandlers}
+      {...selection.selectionProps}
     >
       <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center">
         <Image
@@ -314,6 +322,18 @@ export default function SearchOverlay({
     }
   }, [isOpen])
 
+  // Search results are a separate view from the page, so a selection doesn't carry over
+  useEffect(() => {
+    if (!isOpen) return
+    const { clear, setOverlayOpen } = useSelectionStore.getState()
+    clear()
+    setOverlayOpen(true)
+    return () => {
+      clear()
+      setOverlayOpen(false)
+    }
+  }, [isOpen])
+
   // Context menu state
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const [contextMenuMode, setContextMenuMode] = useState<'mobile' | 'desktop'>('mobile')
@@ -352,6 +372,12 @@ export default function SearchOverlay({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Leaves select mode first
+        const selection = useSelectionStore.getState()
+        if (selection.active) {
+          selection.clear()
+          return
+        }
         onClose()
       }
     }

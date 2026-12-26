@@ -1,5 +1,6 @@
 import type { PlayEvent } from '../stores/statsStore'
 import { normalizeName, extractFeaturedArtists } from './featuredArtists'
+import type { BaseItemDto } from '../api/types'
 
 export interface ComputedStats {
   // Summary
@@ -787,4 +788,17 @@ export function titleFeaturesArtist(songTitle: string, normalizedArtistNames: Se
     }
   }
   return false
+}
+
+/** The song behind a top songs row, with the details the row knows about it. */
+export function topSongToItem(song: ArtistTopSong): BaseItemDto {
+  return {
+    Id: song.songId,
+    Name: song.songName,
+    AlbumId: song.albumId,
+    Album: song.albumName || undefined,
+    ArtistItems: song.primaryArtistId ? [{ Id: song.primaryArtistId, Name: song.primaryArtistName || 'Unknown' }] : undefined,
+    AlbumArtist: song.primaryArtistName || undefined,
+    Type: 'Audio',
+  }
 }

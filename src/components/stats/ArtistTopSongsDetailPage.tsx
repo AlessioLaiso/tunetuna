@@ -11,6 +11,7 @@ import {
   formatRangeSubtitle,
   computeArtistTopSongs,
   titleFeaturesArtist,
+  topSongToItem,
   type ArtistTopSong,
   type UnplayedSong,
 } from '../../utils/statsComputer'
@@ -20,6 +21,8 @@ import Pagination from '../shared/Pagination'
 import Image from '../shared/Image'
 import ContextMenu from '../shared/ContextMenu'
 import { useLongPress } from '../../hooks/useLongPress'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import type { BaseItemDto } from '../../api/types'
 import { SurfaceBackdrop } from '../layout/AppBackground'
 import { usePageBackgroundArt } from '../../hooks/usePageBackgroundArt'
@@ -51,6 +54,7 @@ function ArtistTopSongDetailRow({
     },
     onClick: () => onPlay(song.songId),
   })
+  const selection = useSelectable('song', topSongToItem(song))
 
   return (
     <button
@@ -60,9 +64,10 @@ function ArtistTopSongDetailRow({
         onContextMenu(song, 'desktop', { x: e.clientX, y: e.clientY })
       }}
       {...longPressHandlers}
-      className="flex items-start gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group"
+      {...selection.selectionProps}
+      className={`flex items-start gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${selection.rowClass}`}
     >
-      <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0">
+      <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0">
         <Image
           src={imageUrl}
           alt={song.songName}
@@ -71,6 +76,7 @@ function ArtistTopSongDetailRow({
           rounded="rounded-sm"
           fallbackIcon={Music}
         />
+        <SelectionCheckbox selection={selection} />
       </div>
       <span className="text-white/45 tabular-nums flex-shrink-0" style={{ width: rankItemWidth }}>{rank}</span>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
@@ -252,15 +258,7 @@ export default function ArtistTopSongsDetailPage() {
   }
 
   const openContextMenu = (song: ArtistTopSong, mode: 'mobile' | 'desktop', position?: { x: number, y: number }) => {
-    setContextMenuItem({
-      Id: song.songId,
-      Name: song.songName,
-      AlbumId: song.albumId,
-      Album: song.albumName || undefined,
-      ArtistItems: song.primaryArtistId ? [{ Id: song.primaryArtistId, Name: song.primaryArtistName || 'Unknown' }] : undefined,
-      AlbumArtist: song.primaryArtistName || undefined,
-      Type: 'Audio',
-    } as BaseItemDto)
+    setContextMenuItem(topSongToItem(song))
     setContextMenuMode(mode)
     setContextMenuPosition(position || null)
     setContextMenuOpen(true)

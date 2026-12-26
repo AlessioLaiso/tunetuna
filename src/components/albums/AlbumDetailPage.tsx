@@ -14,6 +14,8 @@ import { ArrowLeft, Play, Pause, ChevronDown, ChevronUp, MoreHorizontal } from '
 import type { BaseItemDto } from '../../api/types'
 import ContextMenu from '../shared/ContextMenu'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { logger } from '../../utils/logger'
 import { formatDuration } from '../../utils/formatting'
 import { useAppBackgroundActive } from '../../hooks/useAppBackground'
@@ -42,6 +44,7 @@ function AlbumTrackItem({ track, trackNumber, tracks, albumArtist, onClick, onCo
     item: track,
     onContextMenu,
   })
+  const selection = useSelectable('song', track)
 
   return (
     <button
@@ -54,12 +57,16 @@ function AlbumTrackItem({ track, trackNumber, tracks, albumArtist, onClick, onCo
       }}
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
-      className={`w-full flex items-baseline hover:bg-white/10 transition-colors group py-3 pl-4 ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      {...selection.selectionProps}
+      className={`w-full flex items-baseline hover:bg-white/10 transition-colors group py-3 pl-4 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
     >
-      <span className={`text-sm text-left flex-shrink-0 mr-4 ${isCurrent
+      <span className={`relative text-sm text-left flex-shrink-0 mr-4 ${isCurrent
         ? 'text-[var(--accent-color)]'
         : 'text-white/45'
-        }`} style={{ width: trackNumberWidth }}>{trackNumber && trackNumber > 0 ? trackNumber : '-'}</span>
+        }`} style={{ width: trackNumberWidth }}>
+        <span className={selection.selecting ? 'invisible' : ''}>{trackNumber && trackNumber > 0 ? trackNumber : '-'}</span>
+        <SelectionCheckbox selection={selection} plain />
+      </span>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${isCurrent
           ? 'text-[var(--accent-color)]'
@@ -599,6 +606,7 @@ export default function AlbumDetailPage() {
       <ContextMenu
         item={album}
         itemType="album"
+        hideSelect
         isOpen={albumContextMenuOpen}
         onClose={() => {
           setAlbumContextMenuOpen(false)

@@ -7,6 +7,8 @@ import { jellyfinClient } from '../../api/jellyfin'
 import type { BaseItemDto } from '../../api/types'
 import ContextMenu from '../shared/ContextMenu'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 
 interface AlbumCardProps {
   album: BaseItemDto
@@ -32,6 +34,7 @@ export default function AlbumCard({ album, onContextMenu, contextMenuItemId, sho
     item: album,
     onContextMenu: onContextMenu ? externalHandler : undefined,
   })
+  const selection = useSelectable('album', album)
 
   return (
     <>
@@ -51,6 +54,7 @@ export default function AlbumCard({ album, onContextMenu, contextMenuItemId, sho
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
+        {...selection.selectionProps}
         className={`text-left group ${isThisItemMenuOpen ? 'ring-2 ring-blue-500' : ''}`}
       >
         <div className="aspect-square rounded overflow-hidden bg-white/10 relative flex items-center justify-center mb-1">
@@ -66,6 +70,7 @@ export default function AlbumCard({ album, onContextMenu, contextMenuItemId, sho
           ) : (
             <div className="w-full h-full bg-white/10" />
           )}
+          <SelectionCheckbox selection={selection} />
         </div>
         <div className="text-sm font-medium text-white truncate group-hover:text-[var(--accent-color)] transition-colors">{album.Name}</div>
         {subtitle !== undefined ? (

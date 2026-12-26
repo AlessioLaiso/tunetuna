@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePlayerStore } from '../../stores/playerStore'
 import { useShallow } from 'zustand/react/shallow'
 import { logger } from '../../utils/logger'
@@ -601,9 +601,26 @@ export default function PlayerBar() {
     touchStartTime.current = null
   }
 
+  const isBarVisible = !!shownTrack || view.isRemote || hasOtherDevices
+
+  // The selection bar floats right above this one (see .selection-bar in index.css)
+  useLayoutEffect(() => {
+    const el = playerBarRef.current
+    if (!isBarVisible || !el) return
+    const root = document.documentElement
+    const update = () => root.style.setProperty('--player-bar-height', `${el.offsetHeight}px`)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--player-bar-height')
+    }
+  }, [isBarVisible])
+
   // Always show the bar if there's a track to display (current or last played),
   // and while other devices are around so the device picker stays reachable
-  if (!shownTrack && !view.isRemote && !hasOtherDevices) {
+  if (!isBarVisible) {
     return null
   }
 
@@ -971,6 +988,7 @@ export default function PlayerBar() {
       <ContextMenu
         item={shownTrack as import('../../api/types').BaseItemDto}
         itemType="song"
+        hideSelect
         isOpen={contextMenuOpen}
         onClose={() => {
           setContextMenuOpen(false)

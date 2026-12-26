@@ -512,3 +512,21 @@ svg.lucide {
 svg.lucide.transition-colors {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity;
 }
+
+/* Floats above the player bar, or the tab bar when there's no player bar. PlayerBar sets
+   --player-bar-height, which includes the safe area. */
+.selection-bar {
+  bottom: calc(3.5rem + var(--player-bar-height, env(safe-area-inset-bottom)) + 0.5rem);
+}
+
+/* The mobile search overlay covers both bars */
+.selection-bar-overlay {
+  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+}
+
+/* The tab bar is on the side, and the seek bar's touch target sticks out above the player bar */
+@media (min-width: 1024px) {
+  .selection-bar {
+    bottom: calc(var(--player-bar-height, 0px) + 1.25rem);
+  }
+}

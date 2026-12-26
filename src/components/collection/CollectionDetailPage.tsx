@@ -8,10 +8,13 @@ import { usePlayerStore } from '../../stores/playerStore'
 import { useShallow } from 'zustand/react/shallow'
 import { useCurrentTrack } from '../../hooks/useCurrentTrack'
 import { useIsQueueList, useIsCurrentTrackInList } from '../../hooks/useIsQueueList'
+import { useSettingsStore } from '../../stores/settingsStore'
 import { useStatsStore } from '../../stores/statsStore'
 import { useToastStore } from '../../stores/toastStore'
 import { useLibraryLookup } from '../../hooks/useLibraryLookup'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { useVinylAnimation } from '../../hooks/useVinylAnimation'
 import { cleanDiscogsArtistName } from '../../api/discogs'
 import { jellyfinClient } from '../../api/jellyfin'
@@ -62,6 +65,7 @@ function CollectionTrackItem({
     item: track.libraryMatch as LightweightSong,
     onContextMenu: isMatched ? onContextMenu : undefined,
   })
+  const selection = useSelectable('song', track.libraryMatch)
 
   const handleClick = () => {
     if (shouldSuppressClick()) return
@@ -77,17 +81,19 @@ function CollectionTrackItem({
       onClick={handleClick}
       onContextMenu={isMatched ? handleContextMenu : undefined}
       {...(isMatched ? longPressHandlers : {})}
+      {...selection.selectionProps}
       disabled={!isMatched}
       className={`w-full flex items-baseline py-3 pl-4 transition-colors ${
         isMatched
           ? `hover:bg-white/10 group ${contextMenuItemId === track.libraryMatch?.Id ? 'bg-white/10' : ''}`
           : 'opacity-60 cursor-default'
-      }`}
+      } ${selection.rowClass}`}
     >
-      <span className={`text-sm text-left flex-shrink-0 mr-4 ${
+      <span className={`relative text-sm text-left flex-shrink-0 mr-4 ${
         isPlaying ? 'text-[var(--accent-color)]' : isMatched ? 'text-white/45' : 'text-white/20'
       }`} style={{ width: trackNumberWidth }}>
-        {trackNumber}
+        <span className={selection.selecting && isMatched ? 'invisible' : ''}>{trackNumber}</span>
+        <SelectionCheckbox selection={selection} plain />
       </span>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${
@@ -130,6 +136,7 @@ export default function CollectionDetailPage() {
   const isPlaying = useShownIsPlaying()
   const { play, pause } = shownPlayback
   const { logStream } = useStatsStore()
+  const statsTrackingEnabled = useSettingsStore(s => s.statsTrackingEnabled)
   const { addToast } = useToastStore()
   const { findSongWithAlbumHint, findLibraryArtistName } = useLibraryLookup()
   const isQueueSidebarOpen = usePlayerStore(state => state.isQueueSidebarOpen)
@@ -429,9 +436,10 @@ export default function CollectionDetailPage() {
       { id: 'playNext', label: 'Play next', icon: ListStart },
       { id: 'addToQueue', label: 'Add to queue', icon: ListEnd },
       { id: 'addToPlaylist', label: 'Add to playlist', icon: ListPlus },
-      { id: 'logStream', label: 'Log songs in library to stats', icon: BarChart3 },
+      // Nothing gets logged while stats tracking is off
+      ...(statsTrackingEnabled ? [{ id: 'logStream', label: 'Log songs in library to stats', icon: BarChart3 }] : []),
     ] as { id: string; label: string; icon: typeof Play }[]
-    if (hasMultipleDiscs) {
+    if (statsTrackingEnabled && hasMultipleDiscs) {
       for (const [discLabel] of tracksByDisc) {
         if (discLabel) {
           actions.push({ id: `logStreamDisc:${discLabel}`, label: `Log ${discLabel} to stats`, icon: BarChart3 })
@@ -440,7 +448,7 @@ export default function CollectionDetailPage() {
     }
     actions.push({ id: 'openInDiscogs', label: 'Open in Discogs', icon: ExternalLink })
     return actions
-  }, [hasMultipleDiscs, tracksByDisc])
+  }, [statsTrackingEnabled, hasMultipleDiscs, tracksByDisc])
 
   const handleTrackContextMenu = useCallback(
     (item: LightweightSong, mode: 'mobile' | 'desktop', position?: { x: number; y: number }) => {

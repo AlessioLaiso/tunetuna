@@ -15,6 +15,8 @@ import type { BaseItemDto } from '../../api/types'
 import AlbumCard from '../albums/AlbumCard'
 import ContextMenu from '../shared/ContextMenu'
 import { useLongPress } from '../../hooks/useLongPress'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { SkeletonDetailPage } from '../shared/Skeleton'
 import { logger } from '../../utils/logger'
 import { formatDuration, getSongReleaseType, formatReleaseTypeLabel } from '../../utils/formatting'
@@ -24,7 +26,7 @@ import { splitArtistAlbums } from '../../utils/artistAlbums'
 import { getSavedScrollPosition } from '../../utils/scrollPosition'
 import { useArtistTopSongs } from '../../hooks/useArtistTopSongs'
 import { usePlaySongWithQueue } from '../../hooks/usePlaySongWithQueue'
-import type { ArtistTopSong } from '../../utils/statsComputer'
+import { topSongToItem, type ArtistTopSong } from '../../utils/statsComputer'
 
 type SongSortOrder = 'Alphabetical' | 'Newest' | 'Oldest'
 
@@ -97,6 +99,7 @@ function ArtistTopSongItem({
     },
     onClick: () => onClick(song),
   })
+  const selection = useSelectable('song', topSongToItem(song))
   return (
     <button
       onClick={() => onClick(song)}
@@ -105,9 +108,10 @@ function ArtistTopSongItem({
         onContextMenu(song, 'desktop', { x: e.clientX, y: e.clientY })
       }}
       {...longPressHandlers}
-      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      {...selection.selectionProps}
+      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
     >
-      <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
+      <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
         <Image
           src={jellyfinClient.getAlbumArtUrl(song.albumId || song.songId, 96)}
           alt={song.songName}
@@ -115,6 +119,7 @@ function ArtistTopSongItem({
           showOutline={true}
           rounded="rounded-sm"
         />
+        <SelectionCheckbox selection={selection} />
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${isQueueActive && currentTrack?.Id === song.songId
@@ -185,6 +190,7 @@ function ArtistSongItem({ song, album, year, artistName, artistId, onClick, onCo
     },
     onClick: () => onClick(song),
   })
+  const selection = useSelectable('song', song)
   return (
     <button
       onClick={() => onClick(song)}
@@ -193,9 +199,10 @@ function ArtistSongItem({ song, album, year, artistName, artistId, onClick, onCo
         onContextMenu(song, 'desktop', { x: e.clientX, y: e.clientY })
       }}
       {...longPressHandlers}
-      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+      {...selection.selectionProps}
+      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
     >
-      <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
+      <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
         {showImage ? (
           <Image
             src={jellyfinClient.getAlbumArtUrl(song.AlbumId || song.Id, 96)}
@@ -207,6 +214,7 @@ function ArtistSongItem({ song, album, year, artistName, artistId, onClick, onCo
         ) : (
           <div className="w-full h-full bg-white/10" />
         )}
+        <SelectionCheckbox selection={selection} />
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className={`text-sm font-medium truncate transition-colors ${isQueueActive && currentTrack?.Id === song.Id
@@ -1067,15 +1075,7 @@ export default function ArtistDetailPage() {
                   isQueueActive={isQueueTopSongs}
                   onClick={handlePlayTopSong}
                   onContextMenu={(song, mode, position) => {
-                    setContextMenuItem({
-                      Id: song.songId,
-                      Name: song.songName,
-                      AlbumId: song.albumId,
-                      Album: song.albumName || undefined,
-                      ArtistItems: song.primaryArtistId ? [{ Id: song.primaryArtistId, Name: song.primaryArtistName || 'Unknown' }] : undefined,
-                      AlbumArtist: song.primaryArtistName || undefined,
-                      Type: 'Audio',
-                    } as BaseItemDto)
+                    setContextMenuItem(topSongToItem(song))
                     setContextMenuItemType('song')
                     setContextMenuMode(mode || 'mobile')
                     setContextMenuPosition(position || null)

@@ -8,6 +8,8 @@ import { usePlaySongWithQueue } from '../../hooks/usePlaySongWithQueue'
 import type { LightweightSong } from '../../api/types'
 import ContextMenu from '../shared/ContextMenu'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useSelectable } from '../../hooks/useSelectable'
+import SelectionCheckbox from '../shared/SelectionCheckbox'
 import { Disc } from 'lucide-react'
 import { formatDuration } from '../../utils/formatting'
 
@@ -42,6 +44,8 @@ const SongItem = memo(function SongItem({ song, showImage = true, playQueue, onC
   })
 
   // Memoize the image URL to prevent recalculation on every render
+  const selection = useSelectable('song', song)
+
   const imageUrl = useMemo(() =>
     jellyfinClient.getAlbumArtUrl(song.AlbumId || song.Id, 96),
     [song.AlbumId, song.Id]
@@ -59,10 +63,11 @@ const SongItem = memo(function SongItem({ song, showImage = true, playQueue, onC
           playSongWithQueue(playQueue ?? [song], song.Id)
         }}
         onContextMenu={handleContextMenu}
-        className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+        className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
         {...longPressHandlers}
+        {...selection.selectionProps}
       >
-        <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
+        <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">
           {imageError ? (
             <Disc className="w-6 h-6 text-white/45" />
           ) : showImage ? (
@@ -77,6 +82,7 @@ const SongItem = memo(function SongItem({ song, showImage = true, playQueue, onC
           ) : (
             <div className="w-full h-full bg-white/10" />
           )}
+          <SelectionCheckbox selection={selection} />
         </div>
         <div className="flex-1 min-w-0 text-left">
           <div className={`text-sm font-medium truncate transition-colors ${isCurrent

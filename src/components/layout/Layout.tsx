@@ -1,5 +1,7 @@
 import { ReactNode, useEffect, useMemo, useRef } from 'react'
 import TabBar from './TabBar'
+import SelectionBar from './SelectionBar'
+import { useSelectionStore } from '../../stores/selectionStore'
 import AppBackground, { SurfaceBackdrop } from './AppBackground'
 import PlayerBar from '../player/PlayerBar'
 import SyncStatusBar from '../shared/SyncStatusBar'
@@ -290,6 +292,8 @@ export default function Layout({ children }: LayoutProps) {
     }
   }, [songs.length, genreSongs])
 
+  const isSelecting = useSelectionStore(s => s.active)
+
   // Stack bars: connection (top) → sync → sleep timer
   let nextBarOffset = 0
   const connectionBarOffset = nextBarOffset
@@ -338,7 +342,8 @@ export default function Layout({ children }: LayoutProps) {
         className={`main-scrollable ${appBackground ? '' : 'bg-black'} text-white lg:pl-16 transition-[padding] duration-300 ${isQueueSidebarOpen ? 'sidebar-open-padding' : ''}`}
         style={{
           height: '100dvh',
-          paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))',
+          // Leaves room to scroll the last items out from under the floating selection bar
+          paddingBottom: `calc(${isSelecting ? '10.5rem' : '6rem'} + env(safe-area-inset-bottom))`,
           paddingTop: 'var(--header-offset, 0px)',
           overflowY: 'auto',
           overflowX: 'hidden',
@@ -356,6 +361,7 @@ export default function Layout({ children }: LayoutProps) {
         <PlayerBar />
         <TabBar />
       </div>
+      <SelectionBar />
       <QueueSidebar />
     </AppBackgroundContext.Provider>
   )
