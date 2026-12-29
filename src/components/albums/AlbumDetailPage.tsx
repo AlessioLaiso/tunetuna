@@ -58,7 +58,7 @@ function AlbumTrackItem({ track, trackNumber, tracks, albumArtist, onClick, onCo
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
       {...selection.selectionProps}
-      className={`w-full flex items-baseline hover:bg-white/10 transition-colors group py-3 pl-4 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
+      className={`w-full flex items-baseline hover-row transition-colors group py-3 pl-4 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
     >
       <span className={`relative text-sm text-left flex-shrink-0 mr-4 ${isCurrent
         ? 'text-[var(--accent-color)]'

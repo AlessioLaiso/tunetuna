@@ -65,7 +65,7 @@ export default function QueueMenu({
                 setMenuOpen(false)
                 setPlaylistPickerOpen(true)
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover-row hover-menu-item transition-colors"
             >
               <ListPlus className="w-4 h-4 text-white/60" />
               Add queue to playlist
@@ -76,7 +76,7 @@ export default function QueueMenu({
                 setMenuOpen(false)
                 setSleepTimerPickerOpen(true)
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover-row hover-menu-item transition-colors"
             >
               <Moon className={`w-4 h-4 ${sleepTimerMode !== 'off' ? 'text-[var(--accent-color)]' : 'text-white/60'}`} />
               Pause playback

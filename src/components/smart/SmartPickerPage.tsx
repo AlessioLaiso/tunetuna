@@ -211,7 +211,7 @@ export default function SmartPickerPage() {
               <button
                 key={item.id}
                 onClick={() => navigate(item.route, { state: { topSongId: item.topSongId } satisfies MixRouteState })}
-                className="text-left group"
+                className="text-left group hover-row hover-card"
               >
                 <div className="aspect-square rounded overflow-hidden bg-white/10 relative flex items-center justify-center">
                   {item.albumId ? (

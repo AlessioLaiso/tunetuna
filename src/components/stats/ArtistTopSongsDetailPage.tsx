@@ -65,7 +65,7 @@ function ArtistTopSongDetailRow({
       }}
       {...longPressHandlers}
       {...selection.selectionProps}
-      className={`flex items-start gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${selection.rowClass}`}
+      className={`flex items-start gap-3 w-full py-2 hover-row transition-colors text-left group ${selection.rowClass}`}
     >
       <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0">
         <Image

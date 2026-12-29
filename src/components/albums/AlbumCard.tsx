@@ -55,7 +55,7 @@ export default function AlbumCard({ album, onContextMenu, contextMenuItemId, sho
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
         {...selection.selectionProps}
-        className={`text-left group ${isThisItemMenuOpen ? 'ring-2 ring-blue-500' : ''}`}
+        className={`text-left group hover-row hover-card ${isThisItemMenuOpen ? 'ring-2 ring-blue-500' : ''}`}
       >
         <div className="aspect-square rounded overflow-hidden bg-white/10 relative flex items-center justify-center mb-1">
           {showImage ? (

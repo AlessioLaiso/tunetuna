@@ -435,7 +435,7 @@ export default function CollectionPage() {
                           longPressTimerRef.current = null
                         }
                       }}
-                      className="text-left group"
+                      className="text-left group hover-row hover-card"
                     >
                       <div className={`aspect-square rounded overflow-hidden ${isCassette ? '' : 'bg-white/10'} relative flex items-center justify-center mb-1`}>
                         {info.cover_image ? (
@@ -498,7 +498,7 @@ export default function CollectionPage() {
                   key={action.id}
                   onClick={() => handleMenuAction(action.id)}
                   disabled={!!menuLoading}
-                  className="w-full flex items-center gap-3 px-4 py-2 hover:bg-white/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2 hover-row hover-menu-item transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
                 >
                   <Icon className="w-4 h-4 text-white flex-shrink-0" />
                   <span className="flex-1 text-sm text-white">{action.label}</span>
@@ -528,7 +528,7 @@ export default function CollectionPage() {
                     key={action.id}
                     onClick={() => handleMenuAction(action.id)}
                     disabled={!!menuLoading}
-                    className="w-full flex items-center gap-4 pl-4 pr-4 py-3 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 pl-4 pr-4 py-3 hover-row transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Icon className="w-5 h-5 text-white" />
                     <span className="flex-1 text-left text-white font-medium">{action.label}</span>

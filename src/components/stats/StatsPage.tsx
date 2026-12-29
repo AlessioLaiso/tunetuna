@@ -301,7 +301,7 @@ function TopSongItem({
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
         {...selection.selectionProps}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
+        className={`flex items-center gap-3 w-full py-2 hover-row transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
         <div className={`${sizeClass} relative rounded-sm overflow-hidden flex-shrink-0`}>
           <Image
@@ -419,7 +419,7 @@ function TopArtistItem({
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
         {...selection.selectionProps}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
+        className={`flex items-center gap-3 w-full py-2 hover-row transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
         <div className={`${sizeClass} rounded-full bg-white/25 overflow-hidden flex-shrink-0 relative`}>
           {currentImageUrl ? (
@@ -470,7 +470,7 @@ function HorizontalBar({
 
   const Container = onClick ? 'button' : 'div'
   const containerProps = onClick
-    ? { onClick, className: 'flex items-center gap-3 mb-2 w-full cursor-pointer hover:bg-white/10 rounded-lg py-1 transition-colors group' }
+    ? { onClick, className: 'flex items-center gap-3 mb-2 w-full cursor-pointer hover-row py-1 transition-colors group' }
     : { className: 'flex items-center gap-3 mb-2' }
 
   return (
@@ -583,7 +583,7 @@ function TopAlbumItem({
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
         {...selection.selectionProps}
-        className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
+        className={`flex items-center gap-3 w-full py-2 hover-row transition-colors text-left group ${leftPadding} ${selection.rowClass}`}
       >
         <div className={`${sizeClass} relative rounded-sm overflow-hidden flex-shrink-0`}>
           <Image

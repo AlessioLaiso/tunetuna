@@ -73,7 +73,7 @@ export default function ArtistCard({ artist, showImage = true, onContextMenu, co
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
-        className={`w-full flex items-center gap-4 hover:bg-white/10 transition-colors group px-4 h-[72px] ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
+        className={`w-full flex items-center gap-4 hover-row transition-colors group px-4 h-[72px] ${isThisItemMenuOpen ? 'bg-white/10' : ''}`}
       >
         <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-white/10 flex items-center justify-center relative">
           {!showImage ? (

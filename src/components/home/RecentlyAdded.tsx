@@ -123,7 +123,7 @@ export default function RecentlyAdded() {
       <h2 className="text-xl font-bold mb-4">Recently added</h2>
       {/* Small screens (<768px): 3-col, 2-row with arrow navigation */}
       <div className="md:hidden">
-        <HorizontalScrollContainer gap={12}>
+        <HorizontalScrollContainer gap={12} bleed={6}>
           {chunkArray(recentlyAdded, 3 * 2).map((page, i) => (
             <div key={i} className="flex-shrink-0 w-full grid grid-cols-3 grid-rows-2 gap-3" style={{ scrollSnapAlign: 'start' }}>
               {page.map(renderAlbum)}
@@ -134,7 +134,7 @@ export default function RecentlyAdded() {
 
       {/* Medium screens (768px–1500px): 4-col, 2-row with arrow navigation */}
       <div className="hidden md:block min-[1500px]:hidden">
-        <HorizontalScrollContainer gap={12}>
+        <HorizontalScrollContainer gap={12} bleed={6}>
           {chunkArray(recentlyAdded, 4 * 2).map((page, i) => (
             <div key={i} className="flex-shrink-0 w-full grid grid-cols-4 grid-rows-2 gap-3" style={{ scrollSnapAlign: 'start' }}>
               {page.map(renderAlbum)}
@@ -145,7 +145,7 @@ export default function RecentlyAdded() {
 
       {/* Large screens (>=1500px): 5-col, 2-row with arrow navigation */}
       <div className="hidden min-[1500px]:block">
-        <HorizontalScrollContainer gap={12}>
+        <HorizontalScrollContainer gap={12} bleed={6}>
           {chunkArray(recentlyAdded, 5 * 2).map((page, i) => (
             <div key={i} className="flex-shrink-0 w-full grid grid-cols-5 grid-rows-2 gap-3" style={{ scrollSnapAlign: 'start' }}>
               {page.map(renderAlbum)}

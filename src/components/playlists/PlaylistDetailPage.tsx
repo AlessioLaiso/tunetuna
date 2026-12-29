@@ -86,7 +86,7 @@ function PlaylistTrackItem({ track, index, tracks, onClick, onContextMenu, conte
 
   return (
     <div
-      className={`relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
+      className={`relative w-full flex items-center gap-3 hover-row transition-colors group px-4 py-3 cursor-pointer ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
       onClick={() => {
         if (shouldSuppressClick()) return
         onClick(track, tracks)

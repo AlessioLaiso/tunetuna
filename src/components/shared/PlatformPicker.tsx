@@ -189,7 +189,7 @@ export default function PlatformPicker({
               {showJellyfinFirst && (
                 <button
                   onClick={() => handlePlatformClick('jellyfin')}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/15 transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 hover-row hover-menu-item transition-colors text-left"
                 >
                   <span className="text-white flex-shrink-0">{platformIcons.jellyfin}</span>
                   <span className="flex-1 text-sm text-white">Jellyfin</span>
@@ -199,7 +199,7 @@ export default function PlatformPicker({
                 <button
                   key={platform.id}
                   onClick={() => handlePlatformClick(platform.id)}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/15 transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 hover-row hover-menu-item transition-colors text-left"
                 >
                   <span className="text-white flex-shrink-0">
                     {platformIcons[platform.id] || <span className="w-5 h-5 flex items-center justify-center text-xs">🎵</span>}
@@ -236,7 +236,7 @@ export default function PlatformPicker({
             {showJellyfinFirst && (
               <button
                 onClick={() => handlePlatformClick('jellyfin')}
-                className="w-full flex items-center gap-4 pl-4 pr-4 py-3 rounded-lg hover:bg-white/10 transition-colors"
+                className="w-full flex items-center gap-4 pl-4 pr-4 py-3 hover-row transition-colors"
               >
                 <span className="text-white">{platformIcons.jellyfin}</span>
                 <span className="flex-1 text-left text-white font-medium">Jellyfin</span>
@@ -246,7 +246,7 @@ export default function PlatformPicker({
               <button
                 key={platform.id}
                 onClick={() => handlePlatformClick(platform.id)}
-                className="w-full flex items-center gap-4 pl-4 pr-4 py-3 rounded-lg hover:bg-white/10 transition-colors"
+                className="w-full flex items-center gap-4 pl-4 pr-4 py-3 hover-row transition-colors"
               >
                 <span className="text-white">
                   {platformIcons[platform.id] || <span className="w-5 h-5 flex items-center justify-center text-xs">🎵</span>}

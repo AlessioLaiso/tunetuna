@@ -108,7 +108,7 @@ export default function GenreItem({ genre, isCard = false }: GenreItemProps) {
   return (
     <button
       onClick={() => navigate(`/genre/${encodeURIComponent(genre.Id)}`)}
-      className="w-full flex items-center gap-3 h-12 pl-4 pr-4 hover:bg-white/10 transition-colors group"
+      className="w-full flex items-center gap-3 h-12 pl-4 pr-4 hover-row transition-colors group"
     >
       <Icon className="w-5 h-5 text-white/60 group-hover:text-[var(--accent-color)] transition-colors" />
       <div className="text-base font-medium text-white group-hover:text-[var(--accent-color)] transition-colors">

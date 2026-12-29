@@ -5,6 +5,9 @@ import './index.css'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { logger } from './utils/logger'
 import { useToastStore } from './stores/toastStore'
+import { initHoverGlide } from './utils/hoverGlide'
+
+initHoverGlide()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

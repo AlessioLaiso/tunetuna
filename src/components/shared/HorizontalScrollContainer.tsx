@@ -6,6 +6,8 @@ interface HorizontalScrollContainerProps {
   className?: string
   /** Gap between pages in pixels */
   gap?: number
+  /** Extra room in pixels around the pages, so highlights that stick out of them aren't clipped. Doesn't shift the layout. */
+  bleed?: number
 }
 
 /**
@@ -16,6 +18,7 @@ export default function HorizontalScrollContainer({
   children,
   className = '',
   gap = 12,
+  bleed = 0,
 }: HorizontalScrollContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -46,7 +49,7 @@ export default function HorizontalScrollContainer({
   const scroll = (direction: 'left' | 'right') => {
     if (!containerRef.current) return
     const container = containerRef.current
-    const scrollAmount = container.clientWidth + gap
+    const scrollAmount = container.clientWidth - bleed * 2 + gap
     container.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth',
@@ -67,6 +70,9 @@ export default function HorizontalScrollContainer({
           msOverflowStyle: 'none',
           scrollSnapType: 'x mandatory',
           gap: `${gap}px`,
+          margin: -bleed,
+          padding: bleed,
+          scrollPadding: bleed,
         }}
       >
         {children}

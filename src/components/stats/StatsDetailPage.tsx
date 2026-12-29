@@ -291,7 +291,7 @@ export default function StatsDetailPage() {
                   <button
                     key={song.songId}
                     onClick={() => handlePlaySong(song.songId)}
-                    className="flex items-start gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group"
+                    className="flex items-start gap-3 w-full py-2 hover-row transition-colors text-left group"
                   >
                     <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0">
                       <Image
@@ -343,7 +343,7 @@ export default function StatsDetailPage() {
                   <button
                     key={artist.artistId}
                     onClick={() => navigate(`/artist/${artist.artistId}`)}
-                    className="flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group"
+                    className="flex items-center gap-3 w-full py-2 hover-row transition-colors text-left group"
                   >
                     <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
                       <Image
@@ -385,7 +385,7 @@ export default function StatsDetailPage() {
                   <button
                     key={album.albumId}
                     onClick={() => navigate(`/album/${album.albumId}`)}
-                    className="flex items-start gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group"
+                    className="flex items-start gap-3 w-full py-2 hover-row transition-colors text-left group"
                   >
                     <div className="w-12 h-12 rounded-sm overflow-hidden flex-shrink-0">
                       <Image
@@ -438,7 +438,7 @@ export default function StatsDetailPage() {
                   <button
                     key={genre.genre}
                     onClick={genreItem ? () => navigate(`/genre/${encodeURIComponent(genreItem.Id)}`) : undefined}
-                    className="flex items-center gap-3 mb-2 w-full cursor-pointer hover:bg-white/10 rounded-lg py-1 transition-colors group"
+                    className="flex items-center gap-3 mb-2 w-full cursor-pointer hover-row py-1 transition-colors group"
                   >
                     <div className="w-8 text-white/45 text-sm text-right flex-shrink-0 tabular-nums">{rank}</div>
                     <div className="w-36 text-white/80 text-sm truncate flex-shrink-0 text-left group-hover:text-[var(--accent-color)] transition-colors">{genre.genre}</div>
@@ -471,7 +471,7 @@ export default function StatsDetailPage() {
                   <button
                     key={`${combo.genre}-${combo.decade}`}
                     onClick={() => navigate(`/?yearMin=${decadeStart}&yearMax=${decadeEnd}&genre=${encodeURIComponent(combo.genre)}`)}
-                    className="flex items-center gap-3 mb-2 w-full cursor-pointer hover:bg-white/10 rounded-lg py-1 transition-colors group"
+                    className="flex items-center gap-3 mb-2 w-full cursor-pointer hover-row py-1 transition-colors group"
                   >
                     <div className="w-8 text-white/45 text-sm text-right flex-shrink-0 tabular-nums">{rank}</div>
                     <div className="w-44 text-white/80 text-sm truncate flex-shrink-0 text-left group-hover:text-[var(--accent-color)] transition-colors">{combo.decade} {combo.genre}</div>

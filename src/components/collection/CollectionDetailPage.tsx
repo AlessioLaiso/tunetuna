@@ -85,7 +85,7 @@ function CollectionTrackItem({
       disabled={!isMatched}
       className={`w-full flex items-baseline py-3 pl-4 transition-colors ${
         isMatched
-          ? `hover:bg-white/10 group ${contextMenuItemId === track.libraryMatch?.Id ? 'bg-white/10' : ''}`
+          ? `hover-row group ${contextMenuItemId === track.libraryMatch?.Id ? 'bg-white/10' : ''}`
           : 'opacity-60 cursor-default'
       } ${selection.rowClass}`}
     >
@@ -686,7 +686,7 @@ export default function CollectionDetailPage() {
                   key={action.id}
                   onClick={() => handleCollectionMenuAction(action.id)}
                   disabled={!!collectionMenuLoading}
-                  className="w-full flex items-center gap-3 px-4 py-2 hover:bg-white/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2 hover-row hover-menu-item transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
                 >
                   <Icon className="w-4 h-4 text-white flex-shrink-0" />
                   <span className="flex-1 text-sm text-white">{action.label}</span>
@@ -713,7 +713,7 @@ export default function CollectionDetailPage() {
                     key={action.id}
                     onClick={() => handleCollectionMenuAction(action.id)}
                     disabled={!!collectionMenuLoading}
-                    className="w-full flex items-center gap-4 pl-4 pr-4 py-3 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 pl-4 pr-4 py-3 hover-row transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Icon className="w-5 h-5 text-white" />
                     <span className="flex-1 text-left text-white font-medium">{action.label}</span>

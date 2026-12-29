@@ -105,7 +105,7 @@ function StackedBar({
 
   const Container = onClick ? 'button' : 'div'
   const containerProps = onClick
-    ? { onClick, className: 'flex items-center gap-3 mb-2 w-full cursor-pointer hover:bg-white/10 rounded-lg py-1 transition-colors' }
+    ? { onClick, className: 'flex items-center gap-3 mb-2 w-full cursor-pointer hover-row py-1 transition-colors' }
     : { className: 'flex items-center gap-3 mb-2' }
 
   return (
@@ -229,7 +229,7 @@ function ArtistRow({
   return (
     <button
       onClick={() => navigate(`/artist/${artistId}`)}
-      className={`flex items-center gap-3 w-full py-2 rounded-lg hover:bg-white/10 transition-colors text-left group ${leftPadding}`}
+      className={`flex items-center gap-3 w-full py-2 hover-row transition-colors text-left group ${leftPadding}`}
     >
       <div className={`${sizeClass} rounded-full bg-white/25 overflow-hidden flex-shrink-0 relative`}>
         {currentImageUrl ? (

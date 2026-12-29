@@ -30,7 +30,7 @@ export default function PlaylistItem({ playlist }: PlaylistItemProps) {
         }}
         onContextMenu={handleContextMenu}
         {...longPressHandlers}
-        className="text-left group"
+        className="text-left group hover-row hover-card"
       >
         <div className="aspect-square rounded overflow-hidden bg-white/10 relative flex items-center justify-center">
           <Image

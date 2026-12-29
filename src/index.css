@@ -362,6 +362,64 @@ input[type="range"].slider::-moz-range-thumb {
   }
 }
 
+/* List rows and cover cards: rounded hover highlight, drawn behind the content so it can glide
+   between them (src/utils/hoverGlide.ts) */
+.hover-row {
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-row::before {
+    content: '';
+    position: absolute;
+    inset: var(--hover-inset, 0px);
+    z-index: -1;
+    border-radius: 6px;
+    background: rgb(var(--c-overlay) / var(--hover-alpha, 0.1));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .hover-row:hover::before {
+    opacity: 1;
+  }
+
+  /* Floating menus: as far from the menu's sides as its padding keeps it from the top and bottom */
+  .hover-menu-item {
+    --hover-inset: 0 4px;
+    --hover-alpha: 0.15;
+  }
+
+  /* Cards have no padding of their own, so the highlight sticks out around them. The ::after makes
+     that margin hoverable too, or the highlight would fade in the gap between two cards; it can't
+     be the ::before, which passes over other cards as it glides. */
+  .hover-card {
+    --hover-inset: -6px;
+    isolation: auto;
+  }
+
+  /* The grid is the stacking context instead of each card, so the highlight glides behind all the
+     covers. Not while a context menu is open in it, which would get trapped below the player bar. */
+  :has(> .hover-card):not(:has(> .fixed)) {
+    isolation: isolate;
+  }
+
+  .hover-card::after {
+    content: '';
+    position: absolute;
+    inset: var(--hover-inset);
+    z-index: -1;
+  }
+
+  /* Rows already highlighted (menu open, current in queue) don't get a second layer */
+  .hover-row.bg-white\/10::before {
+    background: transparent;
+  }
+}
+
 /* On non-touch devices, make artist/album text clickable with accent color hover */
 @media (hover: hover) and (pointer: fine) {
   .clickable-text {

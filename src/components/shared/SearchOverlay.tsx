@@ -158,7 +158,7 @@ function SearchSongItem({ song, onClick, onArtistClick, onContextMenu, contextMe
         onClick(song)
       }}
       onContextMenu={handleContextMenu}
-      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
+      className={`w-full flex items-center gap-3 hover-row transition-colors group px-4 py-3 ${isThisItemMenuOpen ? 'bg-white/10' : ''} ${selection.rowClass}`}
       {...longPressHandlers}
       {...selection.selectionProps}
     >
@@ -230,7 +230,7 @@ function SearchPlaylistItem({ playlist, onClick, onContextMenu }: PlaylistItemPr
         onClick(playlist.Id)
       }}
       onContextMenu={handleContextMenu}
-      className={`w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 ${selection.rowClass}`}
+      className={`w-full flex items-center gap-3 hover-row transition-colors group px-4 py-3 ${selection.rowClass}`}
       {...longPressHandlers}
       {...selection.selectionProps}
     >

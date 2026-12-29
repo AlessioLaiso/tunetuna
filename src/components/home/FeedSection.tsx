@@ -122,7 +122,7 @@ export function HomeListItem({
       onContextMenu={onContextMenu}
       {...longPressHandlers}
       {...selection.selectionProps}
-      className={`w-full flex items-center gap-2 hover:bg-white/10 transition-colors group py-2.5 ${isMenuOpen ? 'bg-white/10' : ''} ${paddingRight ? 'pr-4' : ''} ${selection.rowClass}`}
+      className={`w-full flex items-center gap-2 hover-row transition-colors group py-2.5 ${isMenuOpen ? 'bg-white/10' : ''} ${paddingRight ? 'pr-4' : ''} ${selection.rowClass}`}
     >
 
       <div className="relative w-12 h-12 rounded-sm overflow-hidden flex-shrink-0 bg-white/10 self-center flex items-center justify-center">

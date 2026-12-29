@@ -88,7 +88,7 @@ const QueueTrackItem = memo(function QueueTrackItem({
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
             onDrop={handleDrop}
-            className={`group queue-row select-none flex items-center gap-3 p-3 ${!isCurrent ? 'hover:bg-white/10 cursor-pointer' : 'cursor-pointer'
+            className={`group queue-row select-none flex items-center gap-3 p-3 ${!isCurrent ? 'hover-row cursor-pointer' : 'cursor-pointer'
                 } ${isCurrent ? 'bg-white/10' : ''} relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-inset`}
             onClick={isCurrent ? undefined : handleRowClick}
             onContextMenu={handleContextMenu}

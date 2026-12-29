@@ -337,7 +337,7 @@ function SmartTrackItem({
 
   return (
     <div
-      className={`relative w-full flex items-center gap-3 hover:bg-white/10 transition-colors group px-4 py-3 cursor-pointer ${selection.rowClass}`}
+      className={`relative w-full flex items-center gap-3 hover-row transition-colors group px-4 py-3 cursor-pointer ${selection.rowClass}`}
       onClick={() => {
         if (shouldSuppressClick()) return
         playSongWithQueue(tracks, track.Id)
