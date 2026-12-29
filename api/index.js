@@ -148,7 +148,17 @@ const deleteBySongIds = db.transaction((userKey, songIds) => {
 
 // Create Fastify server
 const fastify = Fastify({
-  logger: true,
+  logger: {
+    serializers: {
+      // Leave out the query string: Muspy feed URLs contain a private ID
+      req: (request) => ({
+        method: request.method,
+        url: request.url.split('?')[0],
+        host: request.host,
+        remoteAddress: request.ip,
+      }),
+    },
+  },
   disableRequestLogging: true,
   // Large enough to import many years of listening history (~300 bytes per play)
   bodyLimit: 25 * 1024 * 1024,

@@ -20,33 +20,53 @@ function isMixedContentBlocked(url: string): boolean {
 }
 
 /**
- * Probe whether a Jellyfin server is reachable at the given URL.
- * Uses mode: 'no-cors' to avoid being blocked by Chrome's Private Network
- * Access policy, which sends a CORS preflight when fetching local IPs from
- * a public origin. With no-cors we get an opaque response (can't read status),
- * but the fetch succeeding means the server is reachable.
+ * The ID of the Jellyfin server at the given URL, or null if there's none reachable.
+ * The ID is the same through every address of a server (LAN, VPN, public domain).
  */
-async function probeServer(url: string): Promise<boolean> {
+async function fetchServerId(url: string): Promise<string | null> {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS)
 
   try {
-    await fetch(`${url.replace(/\/$/, '')}/System/Info/Public`, {
+    const response = await fetch(`${url.replace(/\/$/, '')}/System/Info/Public`, {
       signal: controller.signal,
-      mode: 'no-cors',
+      cache: 'no-store',
+      // Another device could redirect to the real server and pass the ID check
+      redirect: 'error',
     })
-    clearTimeout(timeoutId)
-    return true
+    if (!response.ok) return null
+    const info: { Id?: unknown } | null = await response.json()
+    return typeof info?.Id === 'string' && info.Id ? info.Id : null
   } catch {
+    return null
+  } finally {
     clearTimeout(timeoutId)
-    return false
   }
 }
 
 /**
+ * The ID of the server the user signed in to. Sessions from before the ID was
+ * saved at login get it from the remote URL, once.
+ */
+async function getSignedInServerId(remoteUrl: string): Promise<string | null> {
+  // Lazy import to avoid a circular dependency
+  const { useAuthStore } = await import('../stores/authStore')
+  const savedId = useAuthStore.getState().serverId
+  if (savedId) return savedId
+
+  const id = await fetchServerId(remoteUrl)
+  if (id && useAuthStore.getState().serverUrl === remoteUrl) {
+    useAuthStore.setState({ serverId: id })
+  }
+  return id
+}
+
+/**
  * Resolve the effective server URL.
- * If a local URL is configured, probe it first. Use it if reachable,
- * otherwise fall back to the remote URL.
+ * If a local URL is configured, probe it first. Use it if it's reachable and is the
+ * server the user signed in to, otherwise fall back to the remote URL. Without that
+ * check, the access token would go to whatever device has the same address on
+ * another network.
  */
 export async function resolveServerUrl(remoteUrl: string, localUrl?: string): Promise<string> {
   if (!localUrl) return remoteUrl
@@ -56,13 +76,14 @@ export async function resolveServerUrl(remoteUrl: string, localUrl?: string): Pr
     return remoteUrl
   }
 
-  const reachable = await probeServer(localUrl)
-  if (reachable) {
+  const [localId, signedInId] = await Promise.all([fetchServerId(localUrl), getSignedInServerId(remoteUrl)])
+  if (localId && localId === signedInId) {
     logger.log(`[serverUrl] Local URL reachable, using: ${localUrl}`)
     return localUrl
   }
 
-  logger.log(`[serverUrl] Local URL unreachable, falling back to: ${remoteUrl}`)
+  const reason = !localId ? 'unreachable' : signedInId ? 'is a different server' : 'could not be verified'
+  logger.log(`[serverUrl] Local URL ${reason}, falling back to: ${remoteUrl}`)
   return remoteUrl
 }
 

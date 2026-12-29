@@ -19,13 +19,9 @@ export default defineConfig({
     format: 'es',
   },
   server: {
-    // Only bind to all interfaces when explicitly enabled (for mobile testing)
-    // Default to localhost for security
-    // Bind to all interfaces to allow LAN access for debugging
-    host: '0.0.0.0',
+    // Localhost only by default: an exposed dev server can let others on the network
+    // run code on this machine. Use `npm run dev:lan` to test on a phone.
     port: 5173,
-    // Only allow tunneling when explicitly enabled
-    allowedHosts: true,
     proxy: {
       // Proxy API to local backend during development
       '/api/stats': {
