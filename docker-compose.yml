@@ -34,6 +34,12 @@ services:
     environment:
       - DATA_DIR=/data
       - PORT=3001
+      # When set, only users of this Jellyfin server can store stats.
+      # Recommended if Tunetuna is reachable from the internet.
+      - JELLYFIN_SERVER_URL=${JELLYFIN_SERVER_URL:-}
+      # Optional: comma-separated extra addresses of the same server, for devices
+      # that signed in with a different URL
+      - STATS_ALLOWED_SERVER_URLS=${STATS_ALLOWED_SERVER_URLS:-}
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/stats/health"]
       interval: 30s

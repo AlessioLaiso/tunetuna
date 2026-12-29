@@ -283,6 +283,25 @@ class JellyfinClient {
     return data
   }
 
+  /**
+   * Revokes this device's access token on the server; other devices have their own.
+   * Resolves even on failure, so signing out works offline.
+   */
+  async revokeSession(): Promise<void> {
+    if (!this.baseUrl || !this.accessToken) return
+    // Requests still in flight will now get a 401, which isn't an expired session
+    this.onUnauthorized = null
+    try {
+      await fetch(`${this.baseUrl}/Sessions/Logout`, {
+        method: 'POST',
+        headers: this.getHeaders(),
+        keepalive: true,
+      })
+    } catch (error) {
+      logger.warn('[JellyfinClient] Failed to revoke session', error)
+    }
+  }
+
   getImageUrl(
     itemId: string,
     imageType: 'Primary' | 'Logo' | 'Art' | 'Banner' | 'Backdrop' | 'Disc' = 'Primary',

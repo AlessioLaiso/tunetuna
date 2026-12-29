@@ -179,7 +179,7 @@ export default function SettingsPage() {
   }
 
   const handleLogout = () => {
-    logout()
+    void logout()
   }
 
   const handleSyncStats = async () => {

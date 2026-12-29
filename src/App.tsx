@@ -64,7 +64,7 @@ function App() {
       if (handled) return
       handled = true
       try { sessionStorage.setItem(SESSION_EXPIRED_KEY, '1') } catch { /* ignore */ }
-      logout()
+      void logout({ sessionExpired: true })
     })
   }, [logout])
 

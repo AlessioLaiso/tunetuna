@@ -34,4 +34,8 @@ export const INDEXEDDB_NAMES = {
   music: 'tunetuna-storage',
   stats: 'tunetuna-stats-storage',
   recentlyPlayed: 'tunetuna-recentlyplayed-storage',
+  coverArt: 'cover-art-cache',
 } as const
+
+// Service worker runtime caches that can hold user data (cacheName in vite.config.ts)
+export const USER_DATA_CACHES = ['api-cache', 'image-cache']

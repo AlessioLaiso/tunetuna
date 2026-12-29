@@ -7,8 +7,18 @@ import { clearArtistImageCache } from '../utils/artistImageCache'
 import { resolveServerUrl } from '../utils/serverUrl'
 import { useSettingsStore } from './settingsStore'
 import { getLockedLocalServerUrl } from '../utils/config'
-import { STORE_KEYS, INDEXEDDB_NAMES } from '../utils/constants'
+import { STORE_KEYS, INDEXEDDB_NAMES, USER_DATA_CACHES } from '../utils/constants'
 import { logger } from '../utils/logger'
+
+const LOGOUT_STEP_TIMEOUT_MS = 2000
+
+/** Waits for a best-effort logout step, but not for long: logging out must work offline. */
+async function settleWithin(step: Promise<unknown>): Promise<void> {
+  await Promise.race([
+    step.catch((err) => logger.warn('[authStore] Logout step failed', err)),
+    new Promise(resolve => setTimeout(resolve, LOGOUT_STEP_TIMEOUT_MS)),
+  ])
+}
 
 interface AuthState {
   serverUrl: string
@@ -18,7 +28,8 @@ interface AuthState {
   userId: string
   isAuthenticated: boolean
   login: (serverUrl: string, username: string, password: string) => Promise<void>
-  logout: () => void
+  /** Pass sessionExpired when the server already rejected the token. */
+  logout: (options?: { sessionExpired?: boolean }) => Promise<void>
   setCredentials: (serverUrl: string, accessToken: string, userId: string) => void
 }
 
@@ -45,7 +56,17 @@ export const useAuthStore = create<AuthState>()(
         jellyfinClient.setCredentials(serverUrl, response.AccessToken, response.User.Id)
       },
 
-      logout: () => {
+      logout: async ({ sessionExpired = false } = {}) => {
+        if (!sessionExpired) {
+          // Send unsynced plays first: they're deleted below, and need the token
+          // (lazy import: statsStore imports this store)
+          await settleWithin(import('./statsStore').then(({ useStatsStore }) => useStatsStore.getState().syncToServer()))
+          await settleWithin(jellyfinClient.revokeSession())
+        }
+        if (typeof caches !== 'undefined') {
+          await settleWithin(Promise.all(USER_DATA_CACHES.map(name => caches.delete(name))))
+        }
+
         // Clear playback tracking state to prevent memory leaks
         clearPlaybackTrackingState()
 
@@ -57,6 +78,8 @@ export const useAuthStore = create<AuthState>()(
         localStorage.removeItem(STORE_KEYS.settings)
         indexedDB.deleteDatabase(INDEXEDDB_NAMES.music)
         indexedDB.deleteDatabase(INDEXEDDB_NAMES.stats)
+        indexedDB.deleteDatabase(INDEXEDDB_NAMES.recentlyPlayed)
+        indexedDB.deleteDatabase(INDEXEDDB_NAMES.coverArt)
 
         // Clear in-memory API client credentials
         jellyfinClient.setCredentials('', '', '')

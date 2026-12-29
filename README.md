@@ -48,6 +48,8 @@ A Jellyfin music client, built as a mobile-first self-hostable progressive web a
 
 3. On first launch, enter your Jellyfin server URL and sign in with your Jellyfin credentials.
 
+   If Tunetuna is reachable from the internet, set `JELLYFIN_SERVER_URL` to your server's address (for example in a `.env` file next to `docker-compose.yml`). This limits both sign-in and the stats API to that server. If some devices are already signed in with a different address for the same server, list those addresses in `STATS_ALLOWED_SERVER_URLS` (comma-separated) so their stats keep syncing.
+
 4. Enjoy!
 
 5. If you want to add the app to your home screen:

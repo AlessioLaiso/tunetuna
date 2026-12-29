@@ -150,7 +150,8 @@ const deleteBySongIds = db.transaction((userKey, songIds) => {
 const fastify = Fastify({
   logger: true,
   disableRequestLogging: true,
-  bodyLimit: 100 * 1024 * 1024,
+  // Large enough to import many years of listening history (~300 bytes per play)
+  bodyLimit: 25 * 1024 * 1024,
 })
 
 // Log requests, but skip health checks
@@ -192,6 +193,33 @@ const AUTH_CACHE_TTL_MS = 10 * 60 * 1000
 const AUTH_CACHE_MAX_ENTRIES = 1000
 const authCache = new Map()
 
+/** Canonical form for comparing server URLs: ignores host case, default ports and trailing slashes. */
+function normalizeServerUrl(serverUrl) {
+  const url = new URL(serverUrl)
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Bad protocol')
+  if (url.username || url.password || url.search || url.hash) throw new Error('Unexpected URL parts')
+  return url.origin + url.pathname.replace(/\/+$/, '')
+}
+
+/**
+ * Jellyfin servers whose users may store stats here: JELLYFIN_SERVER_URL, plus any
+ * comma-separated STATS_ALLOWED_SERVER_URLS (other addresses devices signed in with).
+ * When neither is set, any server is accepted, so anyone who can reach this API can make
+ * it send requests to a URL of their choice and store data under their own server.
+ */
+const allowedServers = new Set(
+  [process.env.JELLYFIN_SERVER_URL, ...(process.env.STATS_ALLOWED_SERVER_URLS || '').split(',')]
+    .map(url => url?.trim())
+    .filter(Boolean)
+    .map(normalizeServerUrl)
+)
+if (allowedServers.size === 0) {
+  fastify.log.warn('JELLYFIN_SERVER_URL is not set: accepting stats from users of any Jellyfin server')
+}
+
+// One message for every failure, so responses don't reveal what the target URL answered
+const AUTH_ERROR = 'Could not verify stats access'
+
 /**
  * Validates the auth token for a request.
  * The token is `<encodeURIComponent(serverUrl)>:<jellyfinAccessToken>`. We ask that Jellyfin
@@ -199,7 +227,7 @@ const authCache = new Map()
  * Any device logged in as the same Jellyfin user produces the same key, so stats stay shared
  * across devices, while nobody can read or write another user's stats without their token.
  */
-async function validateAuth(key, token) {
+async function validateAuth(key, token, request) {
   if (!token) {
     return { valid: false, error: 'Missing X-Stats-Token header' }
   }
@@ -210,41 +238,46 @@ async function validateAuth(key, token) {
     return { valid: true }
   }
 
-  const sep = token.indexOf(':')
-  if (sep === -1) {
-    return { valid: false, error: 'Invalid X-Stats-Token header' }
+  const fail = (reason, err) => {
+    request.log.warn({ err }, `Stats auth failed: ${reason}`)
+    return { valid: false, error: AUTH_ERROR }
   }
+
+  const sep = token.indexOf(':')
+  if (sep === -1) return fail('malformed token')
   let serverUrl
+  let normalizedUrl
   try {
     serverUrl = decodeURIComponent(token.slice(0, sep))
-    const protocol = new URL(serverUrl).protocol
-    if (protocol !== 'http:' && protocol !== 'https:') throw new Error('Bad protocol')
+    normalizedUrl = normalizeServerUrl(serverUrl)
   } catch {
-    return { valid: false, error: 'Invalid X-Stats-Token header' }
+    return fail('invalid server URL')
+  }
+  if (allowedServers.size > 0 && !allowedServers.has(normalizedUrl)) {
+    return fail(`${normalizedUrl} is not JELLYFIN_SERVER_URL or in STATS_ALLOWED_SERVER_URLS`)
   }
   const accessToken = token.slice(sep + 1)
 
   let userId
   try {
-    const response = await fetch(`${serverUrl.replace(/\/$/, '')}/Users/Me`, {
+    const response = await fetch(`${normalizedUrl}/Users/Me`, {
       headers: {
         Authorization: `MediaBrowser Token="${accessToken}"`,
         'X-Emby-Token': accessToken,
       },
+      redirect: 'error',
       signal: AbortSignal.timeout(5000),
     })
-    if (!response.ok) {
-      return { valid: false, error: 'Jellyfin rejected the access token' }
-    }
+    if (!response.ok) return fail(`Jellyfin answered ${response.status}`)
     userId = (await response.json())?.Id
   } catch (error) {
-    fastify.log.warn({ err: error }, 'Could not verify stats token with Jellyfin')
-    return { valid: false, error: 'Could not verify access token with Jellyfin' }
+    return fail('could not reach Jellyfin', error)
   }
 
+  // Hash the URL exactly as the client sent it: existing stats are stored under that key
   const expectedKey = createHash('sha256').update(`${serverUrl}::${userId}`).digest('hex')
   if (!userId || expectedKey !== key) {
-    return { valid: false, error: 'Token does not match stats key' }
+    return fail('token does not match stats key')
   }
 
   if (authCache.size >= AUTH_CACHE_MAX_ENTRIES) authCache.clear()
@@ -290,7 +323,7 @@ fastify.post('/api/stats/:key/events', async (request, reply) => {
   const events = body._token ? body.events : body
 
   // Validate auth
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -330,7 +363,7 @@ fastify.get('/api/stats/:key/events', async (request, reply) => {
   const { from, to } = request.query
 
   // Validate auth
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -368,7 +401,7 @@ fastify.put('/api/stats/:key/events/remap', async (request, reply) => {
   const token = request.headers['x-stats-token']
   const { mappings } = request.body || {}
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -399,7 +432,7 @@ fastify.delete('/api/stats/:key/events/by-song-ids', async (request, reply) => {
   const token = request.headers['x-stats-token']
   const { songIds } = request.body || {}
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -423,7 +456,7 @@ fastify.delete('/api/stats/:key/events', async (request, reply) => {
   const token = request.headers['x-stats-token']
 
   // Validate auth
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -446,7 +479,7 @@ fastify.patch('/api/stats/:key/events/metadata', async (request, reply) => {
   const { itemType, itemId, metadata } = request.body || {}
 
   // Validate auth
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -565,7 +598,7 @@ fastify.post('/api/stats/:key/library-snapshots', async (request, reply) => {
   const token = request.headers['x-stats-token']
   const { snapshots } = request.body || {}
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -609,7 +642,7 @@ fastify.get('/api/stats/:key/library-snapshots', async (request, reply) => {
   const { key } = request.params
   const token = request.headers['x-stats-token']
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -641,7 +674,7 @@ fastify.delete('/api/stats/:key/library-snapshots/month', async (request, reply)
   const fromTs = Number(request.query?.fromTs)
   const toTs = Number(request.query?.toTs)
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }
@@ -664,7 +697,7 @@ fastify.delete('/api/stats/:key/library-snapshots', async (request, reply) => {
   const { key } = request.params
   const token = request.headers['x-stats-token']
 
-  const auth = await validateAuth(key, token)
+  const auth = await validateAuth(key, token, request)
   if (!auth.valid) {
     return reply.status(401).send({ error: auth.error })
   }

@@ -1,6 +1,7 @@
 import { logger } from './logger'
+import { INDEXEDDB_NAMES } from './constants'
 
-const DB_NAME = 'cover-art-cache'
+const DB_NAME = INDEXEDDB_NAMES.coverArt
 const STORE_NAME = 'images'
 
 let dbInstance: IDBDatabase | null = null
